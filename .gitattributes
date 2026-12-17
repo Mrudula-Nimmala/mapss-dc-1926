@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.glb binary
+*.kmz binary
+vendor/three.min.js linguist-vendored=true

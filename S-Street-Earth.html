@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S Street NW • 1926 | MAPSS Photo Walk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#152321;color:#fffaf0;font:14px/1.45 system-ui;overflow:hidden}body,main{height:100dvh}
+main,#scene,#scene img,header,footer,#zoom{position:absolute}main{inset:0;overflow:hidden;touch-action:none;cursor:grab}main:active{cursor:grabbing}
+#scene img{width:100%;height:100%;user-select:none;pointer-events:none}
+header,footer{left:0;right:0;display:flex;align-items:center;gap:10px;padding:23px 3vw;pointer-events:none;text-shadow:0 2px 6px #0008}
+header{top:0;background:linear-gradient(#0e191ac7,transparent);padding-bottom:55px}footer{bottom:0;background:linear-gradient(transparent,#0a1516de 66%,#0a1516f7);display:block;padding-top:76px}
+button,a,select{pointer-events:auto;cursor:pointer;color:inherit;font:600 13px system-ui}
+button,select,.btn{background:#122423dc;color:#fffaf0;text-decoration:none;padding:11px 16px;border-radius:28px;border:1px solid #fffa;backdrop-filter:blur(9px);text-shadow:none}
+button:hover,.btn:hover,.lit,select{background:#faeed8;color:#192923}
+small{font:bold 10px/1.4 system-ui;letter-spacing:2px;text-transform:uppercase;color:#ffe6b3}
+h1,h2{font:normal 34px/1.1 Georgia;margin:2px 0}header div{margin-right:auto}
+#zoom{right:3vw;top:43%;display:grid;gap:5px}#zoom button,.arrow{width:42px;height:42px;padding:0;font:23px/1 system-ui}
+.pin{position:absolute;transform:translate(-50%,-100%);padding:6px 12px;font-size:12px;box-shadow:0 2px 8px #0004;background:#142822e8}
+.pin:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ecca84;margin:0 7px 2px 0}
+.pin:after{content:"";position:absolute;left:50%;height:24px;border-left:1px solid white;top:100%}
+nav,#rail{display:flex;gap:8px;align-items:center}#rail{margin-top:17px;pointer-events:auto;overflow:auto;scrollbar-width:none;padding:3px 1px}
+#rail button{border-radius:7px;border:1px solid #fff6;min-width:69px;flex:1;height:clamp(48px,7vh,82px);padding:0;display:grid;align-content:end;overflow:hidden;background-size:cover;background-position:center;text-shadow:0 1px 3px black;color:white}
+#rail button[aria-current=true],#rail button:hover{outline:2px solid #ffe1a4;outline-offset:1px}
+#rail span{display:block;padding:11px 3px 4px;background:linear-gradient(transparent,#060f12f0);font-size:11px}
+#caption{margin-right:auto}#desc{font:normal clamp(21px,2.2vw,34px) Georgia;margin:4px 0}
+dialog{border:0;padding:24px;background:#fbf6e9;color:#163631;border-radius:15px;width:min(970px,94vw);max-height:90dvh}dialog::backdrop{background:#061314bf}
+dialog small{color:#85582f}dialog a{color:#1b564f}dialog h2{margin:6px 0 15px}dialog p{max-width:85ch}#close{float:right;position:sticky;top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid img{width:100%;height:34vh;object-fit:contain;background:#162b29;display:block;margin-bottom:6px}
+hr{border:0;border-top:1px solid #3555;margin:17px 0}
+#hide{font-size:17px}body.clean header,body.clean footer,body.clean #zoom button:not(#hide),body.clean .pin{display:none}
+[hidden]{display:none!important}
+@media(max-width:850px){h1{font-size:23px}header{gap:4px;padding:14px 3vw 60px}nav{flex-wrap:wrap;gap:6px}#caption{width:100%}button,.btn,select{font-size:12px;padding:9px 10px}small{font-size:9px;letter-spacing:1px}#zoom button,.arrow{width:34px;height:34px}.grid{grid-template-columns:1fr}#rail{margin-top:7px}footer{padding:65px 3vw 12px}#rail button{min-width:74px}.pin{font-size:11px;padding:5px 8px}#where{max-width:108px}#zoom{top:30%}#desc{font-size:22px}dialog{padding:15px}}
+@media(max-height:550px){#rail{display:none}header,footer{padding:7px}#caption{width:auto}#zoom{top:24%}}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:640px) and (max-height:600px){.grid img{height:40vh}}
+@media(min-width:851px){#where{max-width:235px}}
+@media(max-width:460px){header{flex-wrap:wrap}header div{width:100%}#where{max-width:195px}.pin{padding:4px 7px}.pin:before{display:none}}
+</style></head><body>
+<main id="stage"><div id="scene"><img id="art" draggable="false"><div id="pins"></div></div></main>
+<header><div><small>MAPSS　/　Washington DC</small><h1>S Street NW, 1926</h1></div>
+<select id="where" aria-label="Choose a street view or address"></select>
+<a id="walk" class="btn" href="S-Street-360.html">360° walk ↗</a></header>
+<div id="zoom"><button title="Zoom in" onclick="zoom(1.3)">+</button><button title="Zoom out" onclick="zoom(1/1.3)">−</button><button title="Fit full image" onclick="fit()">⤢</button><button title="Hide or restore controls" id="hide" onclick="document.body.classList.toggle('clean')">◉</button></div>
+<footer><nav><div id="caption" aria-live="polite"><small id="type"></small><div id="desc"></div></div>
+<button class="arrow" aria-label="Previous view" onclick="step(-1)">‹</button><button class="arrow" aria-label="Next view" onclick="step(1)">›</button>
+<button id="back" onclick="go(parentView)">Street</button><a class="btn" href="Hoover-Earth.html#enter" id="enter">Enter house</a><button class="lit" id="compare" onclick="compare()">Compare</button>
+</nav><div id="rail"></div></footer>
+<dialog id="info"><button id="close" onclick="$('info').close()">Close ×</button><div id="record"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), records={"2340": ["Edith Bolling Wilson", "Former first lady. Edith lived here in 1926. Woodrow Wilson died in 1924. Isaac Spencer Scott and Mary Ashley Scott worked in the household. Their employment alone does not establish residence.", "Edith Bolling Wilson acquired the house from Frances L. Fairbanks. Recorded February 3, 1921 \u00b7 Liber 4467, folio 416, instrument 57. House on lot 37.", "Residence documented", "https://tile.loc.gov/storage-services/master/pnp/habshaer/dc/dc0100/dc0104/data/dc0104data.pdf", "https://woodrowwilsonhouse.org/about-the-wilson-house/"], "Lot 36": ["Bernard Baruch", "Financier and neighboring land purchaser. No residence inferred.", "Deed dated January 18, 1926 \u00b7 recorded September 16, 1932 \u00b7 Liber 6687, folio 94, instrument 23191. An adjoining parcel, distinct from the Wilson house.", "Land transaction", "https://tile.loc.gov/storage-services/master/pnp/habshaer/dc/dc0100/dc0104/data/dc0104data.pdf", ""], "2339": ["Randall H. Hagner", "Real estate executive. The district history associates Hagner with the address in the 1920s. The archive lists 1919 residential designs. Exact 1926 occupancy unconfirmed.", "Title unverified. Commissioned drawings do not establish title.", "1920s association", "https://npgallery.nps.gov/GetAsset/b7e55da2-fbd2-49e0-8e2a-6bd81d066c2c/#page=93", "https://findingaids.loc.gov/agents/corporate_entities/4187"], "2301": ["Edward Stellwagen", "Union Trust Company president. Named in a sample of S Street residents from the 1920s. Specific 1926 residency unconfirmed.", "Title unverified.", "1920s association", "https://npgallery.nps.gov/GetAsset/b7e55da2-fbd2-49e0-8e2a-6bd81d066c2c/#page=93", ""], "2300": ["Herbert and Lou Hoover", "Herbert Hoover served as U.S. secretary of commerce. Lou Henry Hoover and her family lived in the house before the 1929 inauguration.", "The district nomination credits Herbert. Hoover\u2019s own memoirs credit Lou with purchasing the house. Deed title not confirmed.", "Residence documented", "https://npgallery.nps.gov/GetAsset/b7e55da2-fbd2-49e0-8e2a-6bd81d066c2c/#page=92", "https://hoover.archives.gov/sites/default/files/research/ebooks/b1v2_full.pdf#page=194"], "2310": ["George Hewitt Myers", "Investor, company director and textile collector. The Myers family home designed by John Russell Pope is identified here in the National Register. Household roster incomplete.", "George Hewitt Myers commissioned the house. Family ownership is supported by the nomination, not independently checked against title instruments.", "Family home \u00b7 numbering disputed", "https://npgallery.nps.gov/GetAsset/c9c9d730-9393-4e20-a47d-86a123e14f7c/#page=7", "https://museum.gwu.edu/george-washington-university-museum-and-textile-museum-announces-sale-s-street-buildings"], "2320": ["The Textile Museum", "Museum founder George Hewitt Myers opened his collection here in 1925. Adolph Miller\u2019s occupancy ended in 1925. The reference to Myers\u2019s mother is for 1925 only. No 1926 resident assumed.", "The nomination records a 1916 purchase by Myers. A later university history gives a different year and address. No deed independently inspected.", "Museum \u00b7 numbering disputed", "https://npgallery.nps.gov/GetAsset/c9c9d730-9393-4e20-a47d-86a123e14f7c/#page=7", "https://museum.gwu.edu/george-washington-university-museum-and-textile-museum-announces-sale-s-street-buildings"], "2343": ["James B. Aleshire", "Former U.S. Army quartermaster general. The district nomination associates him with this address. It does not establish his household here in 1926.", "Title unverified.", "Historical association", "https://npgallery.nps.gov/GetAsset/b7e55da2-fbd2-49e0-8e2a-6bd81d066c2c/#page=92", ""], "2346": ["Waggaman & Ray project", "A 1918 rear elevation survives. Waggaman & Ray are connected with the design. No resident or occupation can be established from that drawing.", "Title unverified. The surviving rear elevation does not confirm the built street front.", "Design only", "https://www.loc.gov/item/2018662918/", ""], "2344": ["Wilson garden lot", "The later house dates to 1979. The adjoining land is relevant to the Wilson history. See also the lot 36 record. Earlier appearance unresolved. The location is marked for research.", "No 1926 household assigned.", "Later building omitted", "https://planning.dc.gov/sites/default/files/dc/sites/op/publication/attachments/Sheridan%20Kalorama%20HD%202344%20S%20Street%20NW%20HPA%2022%20233.pdf"], "2347": ["Later Brown residence", "A 1929 building permit postdates this reconstruction. Earlier appearance unresolved. The location is marked for research.", "No 1926 household assigned.", "Later building omitted", "https://npgallery.nps.gov/GetAsset/b7e55da2-fbd2-49e0-8e2a-6bd81d066c2c/#page=49"], "2315": ["Later house", "The paired houses date from 1958. Earlier appearance unresolved. The location is marked for research.", "No 1926 household assigned.", "Later building omitted", "https://www.washingtonpost.com/business/2022/08/12/kalorama-house-for-sale/"], "2325": ["Later house", "The paired houses date from 1958. Earlier appearance unresolved. The location is marked for research.", "No 1926 household assigned.", "Later building omitted", "https://www.washingtonpost.com/business/2022/08/12/kalorama-house-for-sale/"]}
+const aerial=['Street-Photos/Wilson-aerial.jpg','c. 1924 · Wilson House and surroundings','https://www.loc.gov/item/95505199/','Library of Congress · LC-USZ62-113563']
+const barrett=['Street-Photos/Barrett-1973.png','1973 · Myers House at left and museum at right','https://npgallery.nps.gov/GetAsset/7554e838-0580-41d1-aede-ced68182d965/','William Edmund Barrett for NCPC · National Register']
+const numbering='The National Register uses 2310 and 2320 for this pair. The university history uses 2320 and 2330. The 1973 view is decades later and details may have changed.'
+const views=[
+['west','West','From the Hoover end','west',aerial,[[2300,23,50],[2310,44,52],[2320,56,57],[2340,65,61]]],
+['mid','Museum','Outside the Textile Museum','mid',barrett,[[2310,13,48],[2320,57,52],[2340,87,52]]],
+['east','East','Looking east from Wilson House','east',aerial,[[2340,84,48],[2320,58,53],[2310,46,58]]],
+['north','North','Across to the north side','north',aerial,[[2343,28,48],[2339,56,53],[2301,90,58]]],
+['2300','2300','Hoover House','Hoover-Views/01-Prototype.png',['Hoover-Views/LOC-2016823691.jpg','1920–21 · Hoover residence','https://www.loc.gov/item/2016823691/','National Photo Company · Library of Congress'],null,'The main entrance and portico follow the period photograph. Colours, landscaping and interior views are interpretations.','west'],
+['2310','2310','Myers House','myers',barrett,null,numbering,'mid'],
+['2320','2320','The Textile Museum','museum',barrett,null,numbering,'mid'],
+['2340','2340','Wilson House','wilson',['Wilson-Front.jpg','1964 · Wilson House front','https://www.loc.gov/item/dc0104/','Jack E. Boucher · Historic American Buildings Survey'],null,'The arches and oval ornaments use a later survey photograph. The earlier aerial gives block context.','east'],
+['2346','2346','Waggaman & Ray study','waggaman',['Street-Photos/Rear-1918.jpg','1918 · Rear elevation drawing','https://www.loc.gov/item/2018662918/','Waggaman & Ray · Library of Congress'],null,'The blueprint shows the rear. The imagined front, including the shutters, doorway and light finish, is speculative.','east','https://findingaids.loc.gov/repositories/31/archival_objects/6197151'],
+['2343','2343','Aleshire House','aleshire',aerial,null,'The balcony doors and reliefs draw on a later description. Identification of individual façades in the aerial is tentative.','north','https://chanceries.org/research/properties/pakistan-residence-93952be0fa/'],
+['2339','2339','Hagner residence study','hagner',aerial,null,'The 1919 design catalogue and the block image provide context. The doorway, window arrangement and finishes are conjectural.','north','https://findingaids.loc.gov/repositories/31/archival_objects/6197453'],
+['2301','2301','Mearns House','mearns',aerial,null,'The dormers and raised entrance draw on a later architectural description. The aerial gives context only. The details of the 1926 frontage remain uncertain.','north','https://chanceries.org/research/properties/china-residence-1923cd6ca0/']]
+let current=0,parentView='west',x=0,y=0,z=1,drag=null
+const src=v=>v[3].includes('/')?v[3]:'Street-Photos/'+v[3]+'.png'
+const link=(u,t)=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ↗</a>'
+for(const [i,v] of views.entries()){
+ $('where').add(new Option(i<4?v[1]+' view':v[0]+' · '+v[2],i))
+ let b=document.createElement('button');b.title=v[2];b.innerHTML='<span>'+v[1]+'</span>';b.style.backgroundImage='url('+src(v)+')';b.onclick=()=>go(v[0]);$('rail').append(b)
+}
+function draw(){
+ let w=z*1536,h=z*1024,X=Math.max(0,(w-innerWidth)/2),Y=Math.max(0,(h-innerHeight)/2)
+ x=Math.max(-X,Math.min(X,x));y=Math.max(-Y,Math.min(Y,y))
+ Object.assign($('scene').style,{width:w+'px',height:h+'px',left:((innerWidth-w)*.5+x)+'px',top:((innerHeight-h)*.5+y)+'px'})
+}
+function fit(){x=y=0;z=Math.min(innerWidth/1536,innerHeight/1024);draw()}
+function reset(){x=y=0;z=current<4?Math.max(innerWidth/1536,innerHeight/1024):Math.min(Math.max(innerWidth/1536,innerHeight/1024),innerHeight/890);draw()}
+function zoom(f,cx=innerWidth/2,cy=innerHeight/2){
+ let t=Math.min(4,Math.max(Math.min(innerWidth/1536,innerHeight/1024),z*f));f=t/z;z=t
+ x=x*f+(cx-innerWidth/2)*(1-f);y=y*f+(cy-innerHeight/2)*(1-f);draw()
+}
+function step(d){go(views[(current+d+views.length)%views.length][0])}
+function go(key){
+ let idx=views.findIndex(v=>v[0]===String(key));if(idx<0)idx=0
+ if(idx<4)parentView=views[idx][0];else if(current>=4||!views[current][5]?.some(p=>p[0]==key))parentView=views[idx][7]
+ current=idx;let v=views[idx];$('where').value=idx;$('art').src=src(v);$('art').alt='AI reconstruction · '+v[2]
+ $('pins').innerHTML=(v[5]||[]).map(([a,l,t])=>'<button class="pin" aria-label="Visit '+a+'" style="left:'+l+'%;top:'+t+'%" onclick="go('+a+')">'+a+'</button>').join('')
+ $('desc').textContent=(idx<4?'':v[0]+' · ')+v[2]
+ $('type').textContent='AI reconstruction　/　'+(idx<4?'Street study':idx<8?'Photo reference':'Estimated front')
+ $('enter').hidden=key!=2300;$('back').hidden=idx<4;$('walk').href='S-Street-360.html#'+(idx<4?['street','2320','2340','2339'][idx]:v[0])
+ $('compare').textContent=idx<4?'View archive':'Compare & records'
+ Array.from($('rail').children).forEach((b,i)=>b.setAttribute('aria-current',i===idx))
+ $('rail').children[idx].scrollIntoView({block:'nearest',inline:'nearest'})
+ reset();history.replaceState(null,'','#'+v[0])
+}
+function compare(){
+ const v=views[current],[f,label,u,credit]=v[4],e=records[v[0]]
+ $('record').innerHTML='<small>MAPSS　/　'+(e?v[0]+' S Street NW':'2300 block')+'</small><h2>'+v[2]+'</h2><div class="grid"><div><a target="_blank" href="'+f+'"><img alt="'+label+'" src="'+f+'"></a><b>'+label+'</b><br>'+link(u,credit)+'</div><div><a target="_blank" href="'+src(v)+'"><img alt="AI interpretation" src="'+src(v)+'"></a><b>1926 study · AI reconstruction</b><br>Colour and street details are interpretive.</div></div><p>'+(v[6]||'These street views combine separate studies. The people, cars, weather and spacing are illustrative. The street photographs and drawings in the archive have their own dates. Select an address to see its sources.')+'</p>'+
+ (e?'<hr><small>'+e[3]+'</small><h2>'+e[0]+'</h2><p>'+e[1]+'</p><p>'+e[2]+'</p>'+link(e[4],'Historical record')+(e[5]?'　'+link(e[5],'Additional record'):'')+(v[8]?'　'+link(v[8],'Architectural reference'):''):'<hr><b>Later buildings left out of the 3D walk</b>'+['2315','2325','2344','2347'].map(k=>'<p>'+link(records[k][4],k)+'　'+records[k][1]+'</p>').join(''))+'<hr>'+link(aerial[2],'Block aerial, c. 1924')+'　'+link('Street-Photos/Prompts.txt','Generation notes')+'　'+link('S-Street-photo-sources.csv','Source index')
+ $('info').showModal();$('info').scrollTop=0
+}
+$('where').onchange=e=>{go(views[e.target.value][0]);e.target.blur()}
+onresize=reset
+const stage=$('stage')
+stage.onpointerdown=e=>{if(e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]}
+stage.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];draw()}}
+stage.onlostpointercapture=()=>drag=null
+stage.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),e.clientX,e.clientY)}
+stage.ondblclick=e=>zoom(1.6,e.clientX,e.clientY)
+onkeydown=e=>{if($('info').open||e.target.tagName==='SELECT')return
+ if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='+')zoom(1.25);if(e.key==='-')zoom(.8);if(e.key==='Escape'){document.body.classList.remove('clean');go(parentView)}}
+go(location.hash.slice(1))
+</script></body></html>
