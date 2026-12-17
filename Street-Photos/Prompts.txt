@@ -1,0 +1,101 @@
+MAPSS | Built-in OpenAI image generation | Interpretations, December 2026
+For Hoover study see Hoover-Views/Prompts.txt. work/ref/textile.png is Barrett-1973.png, work/a1_0.jpg is Wilson-aerial.jpg and work/ref/back.jpg is Rear-1918.jpg.
+
+myers.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Reference photograph shows two adjacent buildings in 1973. Reconstruct ONLY the nearer LEFT building, the Myers House designed by John Russell Pope, as a private house in 1926. Reposition the camera so viewer stands directly opposite, centred and straight on to the single symmetrical red brick house. Show entire broad 60 ft wide x 50ft high flat roof parapet facade and sidewalk, from ground to chimneys. Exactly THREE main bays, THREE stories. White shutters on side windows, cream limestone central recessed Greek columned entrance, pair of black lampposts, small black iron balconies, one central Palladian window on the second level. Respect the architecture in the source. Bare trees near edges. NO CARS, no people, no bridge linking buildings. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "work/ref/textile.png"
+  ]
+}
+
+museum.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Reference photo shows two adjacent buildings in 1973. Move right and straighten camera, focusing ONLY on the wide, farther RIGHT building down the slope with the small triangular pediment over the entrance. The Washington Textile Museum Tucker House in 1926. Use its archival photo for the character and National Register details for the obscured portions. Full main elevation straight on from directly across the street, one low wide 92 foot wide, 44 foot high red brick Georgian Revival mansion with exactly NINE bays. Limestone-faced raised basement with 8 grilled windows flanking the central entry, above that two red brick storeys of 8 shuttered sash windows with a tripartite central window on each storey. Slate mansard roof with eight small dormers and wider ninth central dormer. White limestone belts and cornice. A small pedimented porch with two short Doric columns at street level. Entire frontage and sidewalk. No cars, no people, no physical bridge. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "work/ref/textile.png"
+  ]
+}
+
+wilson.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Use the supplied HABS photograph as the exact architectural reference. Reconstruct the same Wilson House front at 2340 S Street behind those trees. Step slightly to the right to aim directly at the facade, straight on, with the whole house framed from the sidewalk to the roof plus small margins of its neighbors. Keep the existing flat parapet, three distinctive tall arches with radiating cream trim on middle floor, small oval details upstairs between rectangular windows, dark metal balcony, Doric columned entry, brick planes, scale and proportions. The trees are bare in this winter view, framing the sides, no trunk across the central house. Empty street, no people or cars. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "outputs/Wilson-Front.jpg"
+  ]
+}
+
+waggaman.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Speculative front view of the elegant Waggaman and Ray project 2346 S Street, Federal Revival circa 1918. Reference 1 is REAR BLUEPRINT to inform just proportions and storeys, reference 2 for neighborhood context (gabled end rear obliquely visible lower left behind light chateau). Imagine the unseen front. Low basement door under a tiny stone edged pediment, above that two tall upper floors, then a dark steep slate attic roof with 5 small dormers, tall chimneys on end walls. Symmetrical 5 bays. Pale cream painted brick, dark green shutters and Georgian multi-pane sash windows. Frame a straight-on view, perfectly frontal at street level, show the whole building in central 70% of picture width, including foot of steps and sidewalks, sky above. No cars or pedestrians or trees blocking facade. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "work/ref/back.jpg",
+    "work/a1_0.jpg"
+  ]
+}
+
+hagner.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. The RIGHT HAND of the two adjoining brick houses on far LEFT of the aerial has a completely flat parapet roof. Show THAT facade. An estimated frontal view of 2339 S St, designed circa 1919 Waggaman and Ray. Three storeys, relatively plain red Federal style brick rectangle with a flat roof and white projecting cornice band, six cross pane windows in pairs along top floor, three flat headed tall French windows in second floor with light stone lintels, and a centered white stone columned recessed door with small pediment, flanking lower windows. Glimpse of attached neighbor at left. Use a perfectly straight-on ground level street viewpoint, NOT the aerial view, for a façade study. Show the whole house centered including foot of the steps, sky above and both outer corners of the house, minimal foreground, no trees blocking it, building occupying 75 percent of image width. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "work/a1_0.jpg"
+  ]
+}
+
+mearns.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. The broad detached red brick two-story Georgian Revival mansion visible near top center, lit above the gap, is the reference subject. Inspect its three simple dormers on the main slate roof, two extra narrow dormers to either side, broad 7-bay facade, brick side chimneys, central light stone surround and horizontal pale small flat portico over a raised entry flanked by paired windows. Reconstruct 2301 S Street, Frost & Granger 1905. Use a perfectly straight-on ground level street viewpoint, NOT the aerial view, for a façade study. Show the whole house centered including foot of the steps, sky above and both outer corners of the house, minimal foreground, no trees blocking it, building occupying 75 percent of image width. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "work/a1_0.jpg"
+  ]
+}
+
+aleshire.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Show the brick mansion seen at the far left of aerial in the pair across the street, the left (western) one, 2343 S St. Focus on the 1909 James Aleshire residence. A very restrained brick-and-stone three-storey urban residence, barely-visible notched slate roof behind a low continuous brick parapet, three balcony doors beneath carved semicircular stone panels on middle floor, thin black iron balconies, white stone cornice, simple small rectangular attic windows, elegant central entry. A glimpse of attached side neighbor with flat roof at right edge. Use a perfectly straight-on ground level street viewpoint, NOT the aerial view, for a façade study. Show the whole house centered including foot of the steps, sky above and both outer corners of the house, minimal foreground, no trees blocking it, building occupying 75 percent of image width. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "work/a1_0.jpg"
+  ]
+}
+
+west.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Face west, wide view DOWN S STREET, a gently descending unmarked asphalt street, camera at street level. On the left prominent in the foreground show this Hoover mansion from first image seen at an angle including distinctive curved entrance and stairs; downhill beyond it the second house then third then fourth, following the SAME LEFT SIDE with narrow landscaped gaps. On right leafy estate walls, hedges and a glimpse of a brick house. This is an immersive street view, perspective vanishing point near center, 20mm lens. Brick and stone homes, very tall mature leafless elms arch overhead with long shadows, iron DC globe street lights. A single parked black 1925 Model T sedan along curb, a few small distant pedestrians in cloche hats and long coats. Subtle patches of residual snow in shaded verges. Deep photorealism, quietly atmospheric. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "outputs/Hoover-Prototype.png",
+    "outputs/Street-Photos/myers.png",
+    "outputs/Street-Photos/museum.png",
+    "outputs/Street-Photos/wilson.png"
+  ]
+}
+
+mid.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Street level view down the block looking obliquely southwest from the north pavement, 35 feet closer to these buildings than a distant overview. On the left foreground the right hand half of the first reference building at an angle, center the whole wide mansard house in the second reference, with the third house to its right. Follow exact facade designs from the references. All three houses line the same side of the street, separated only by narrow gaps. A gentleman walking a small terrier. Street View panorama feeling, real immersive eye-level photograph, diagonal view, 19mm lens. A dark burgundy 1925 Ford closed touring sedan parked at curb. Freshly swept unmarked asphalt. Low sun, tall mature winter leafless elm trees with long cast shadows, stone fences, period black lampposts with milk glass globes, atmospheric and lifelike. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "outputs/Street-Photos/myers.png",
+    "outputs/Street-Photos/museum.png",
+    "outputs/Street-Photos/wilson.png"
+  ]
+}
+
+east.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. Face EAST, looking along S STREET, uphill along a gentle incline. On the RIGHT dominant foreground faithfully show the first reference (Wilson facade) at an angle, then along the SAME RIGHT sidewalk the others from references in order. On the left across the road, elegant detached brick mansion with a high slate roof, wrought iron fence then mostly garden walls and trees. This is an immersive street view, perspective vanishing point near center, 20mm lens. Brick and stone homes, very tall mature leafless elms arch overhead with long shadows, iron DC globe street lights. A single parked black 1925 Model T sedan along curb, a few small distant pedestrians in cloche hats and long coats. Subtle patches of residual snow in shaded verges. Deep photorealism, quietly atmospheric. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "outputs/Street-Photos/wilson.png",
+    "outputs/Street-Photos/museum.png",
+    "outputs/Street-Photos/myers.png",
+    "outputs/Hoover-Prototype.png"
+  ]
+}
+
+north.png
+{
+  "prompt": "MAPSS historical scene, S Street NW, Kalorama, Washington DC, winter 1926. North side of S Street seen from midway on the opposite (south) pavement, looking diagonally up the street to the EAST. The foreground on the LEFT side of the street is the same two juxtaposed homes number 2343 and 2339 seen at an angle, clearly distinct, use the first and second image in that order left to right. Then a long low old garden wall and trees, with detached house from third image faintly visible down the block. The street recedes toward right. Street View panorama feeling, real immersive eye-level photograph, diagonal view, 19mm lens. A dark burgundy 1925 Ford closed touring sedan parked at curb. Freshly swept unmarked asphalt. Low sun, tall mature winter leafless elm trees with long cast shadows, stone fences, period black lampposts with milk glass globes, atmospheric and lifelike. Create a single full bleed 3:2 landscape realistic colour architectural photograph, eye level from the opposite sidewalk, 28 mm corrected verticals, real texture and physical detail. Use side light on red brown brick and creamy limestone, muted slate, worn stone and wavy glass reflections, leafless winter trees, pale blue sky, afternoon sun and natural shadows. No modern vehicles, signs, text, street markings, logos, museum markers, barriers, watermarks, borders, UI, or collage. No oversaturation or CGI gloss.",
+  "paths": [
+    "outputs/Street-Photos/aleshire.png",
+    "outputs/Street-Photos/hagner.png",
+    "outputs/Street-Photos/mearns.png"
+  ]
+}
