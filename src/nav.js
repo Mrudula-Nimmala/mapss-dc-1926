@@ -15,7 +15,7 @@ function toggleTags(){labels=!labels;$('labels').classList.toggle('on',!labels);
 function minimal(){document.body.classList.toggle('minimal');dirty=true}
 function closeFile(){$('info').close();dirty=true}
 function select(i){
- current=i;$('title').textContent=address(i)+' · '+views[i][2];$('gallery').href='S-Street-Earth.html#'+address(i)
+ current=i;$('title').textContent=address(i)+' · '+views[i][2];$('gallery').href='studies/?view='+studyFor(address(i));$('toPanorama').href='./#'+address(i)
  $('action').textContent=i===4?'Records & entry ↗':'House file ↗'
 }
 function fileAt(i){select(i);compare()}
@@ -91,7 +91,11 @@ function aimAt(i){
  let [a,x,z,,,h]=lot(i),dist=Math.hypot(x-pos.x,z-pos.z)
  face(x,Math.min(h*.47,2.72+dist*.21),z)
 }
-function step(d){let i=current<4?4:current;visit(4+(i-4+d+8)%8)}
+function step(d){
+ const list=active.slice().sort((a,b)=>a[1]-b[1]).map(([a])=>indexOf(a))
+ const j=list.indexOf(current)
+ visit(list[(j+d+list.length)%list.length])
+}
 $('picker').onchange=e=>{if(e.target.value)visit(+e.target.value);e.target.value='';e.target.blur()}
 function zoom(delta){cam.fov=clamp(cam.fov+delta,32,89);cam.updateProjectionMatrix();dirty=true}
 function resize(){r.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(2550000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true}
@@ -201,6 +205,7 @@ async function boot(){
  const mats=await Promise.all(names.map(async k=>{let tx=await load(k);$('bar').value++;if(fronts[k]||k==='door')facades[k]=tx;return tx}))
  await modelReady
  world(...mats);ready=true;dirty=true;r.shadowMap.needsUpdate=true;frame(performance.now());$('loading').hidden=true
+ if(i>=4&&new URLSearchParams(location.search).has('steps'))visit(i,true)
 }
 if(location.protocol==="file:")$('status').textContent="Run python -m http.server 8000 from the project directory and open http://localhost:8000"
 else boot().catch(e=>{$('status').textContent='3D loading failed. Check that the local assets are available.';console.error(e)})
