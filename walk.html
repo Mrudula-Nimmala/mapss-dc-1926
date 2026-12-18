@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free walk · S Street · 1926 | MAPSS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#142628;color:#fffdf6;font:14px/1.48 system-ui}
+canvas,#shade,#markers,#loading{position:fixed;inset:0;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}
+#shade{background:linear-gradient(#030f1e5e,transparent 19%,transparent 73%,#121a22a1);pointer-events:none}
+header,footer{position:fixed;display:flex;align-items:center;left:2.8%;right:2.8%;gap:8px;pointer-events:none}
+header{top:20px}footer{bottom:18px;justify-content:center;flex-direction:column}h1,h2{font:normal 31px/1.1 Georgia;margin:3px 0}header>div{margin-right:auto;text-shadow:0 1px 7px #152220}
+small{font:bold 10px system-ui;text-transform:uppercase;letter-spacing:1.9px;color:#fff1cd}
+button,select,a{cursor:pointer;font:600 13px system-ui;color:inherit;pointer-events:auto}
+button,select,.btn,nav{background:#122827e8;backdrop-filter:blur(12px);color:#fffdf8;border-radius:30px;padding:10px 15px;border:1px solid #fffa;text-decoration:none}
+button:hover,select:hover,.btn:hover,.gold,button.on{background:#f9e7bd;color:#122827}
+#picker{width:clamp(134px,21vw,245px);text-overflow:ellipsis}
+nav{pointer-events:auto;padding:5px;display:flex;align-items:center;gap:3px;box-shadow:0 4px 16px #1113}
+nav button{border:0;background:none;height:42px;min-width:42px;font-size:17px;padding:0 11px}
+#drive{font-size:14px;min-width:130px}#drive:before{content:'▶';font-size:12px;margin-right:8px}#drive.running:before{content:'Ⅱ'}
+#hint{text-align:center;text-shadow:0 1px 4px #000,0 1px 10px #000;font-weight:500;font-size:12px}
+#markers{pointer-events:none}.pin{position:absolute;transform:translate(-50%,-100%);padding:6px 12px;box-shadow:0 2px 10px #0309075e;font-size:12px}
+.pin:after{content:'';position:absolute;height:22px;left:50%;border-left:1px solid #fff;top:100%}
+.pin:before{content:'●';color:#ebbb6e;font-size:11px;margin-right:6px}
+#tools{display:grid;gap:5px;position:fixed;right:2.8%;top:34%}#tools button{height:42px;width:42px;padding:0;font-size:19px}
+#compass svg{display:block;margin:auto;width:23px;height:30px}#tools #compass{background:#112827db}
+#overview{position:fixed;top:89px;right:2.8%;width:min(95vw,442px);background:#152827f5;padding:14px;border-radius:14px;box-shadow:0 8px 22px #0003}
+#overview svg{width:100%;display:block}#overview g{cursor:pointer}#overview g:hover rect{fill:#fff}
+#location{display:flex;justify-content:space-between;align-items:center}
+#pinFile{position:fixed;bottom:25px;left:2.8%;padding:8px 14px;line-height:1.28;text-align:left;max-width:190px}
+#pinFile span{display:block;font:normal 17px Georgia;margin-bottom:2px}
+#pinFile small{font-size:9px;letter-spacing:1.1px;color:inherit}
+#loading{display:grid;place-content:center;text-align:center;background:linear-gradient(#101e2855,#051819cc),url('studies/08-Approach-to-Hoover-1926-AI.png') center/cover;z-index:10}
+#loading b{font:38px Georgia;margin:6px}#loading progress{width:200px;margin:18px auto;accent-color:#e6bb7c}
+dialog{border:0;width:min(950px,95vw);max-height:90dvh;border-radius:17px;padding:22px;background:#fbf5ea;color:#153734}
+dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:#165354}dialog::backdrop{background:#07191ccc}#dismiss{position:sticky;top:0;float:right}hr{border:none;border-top:1px solid #13272130;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid img{display:block;width:100%;height:34vh;background:#142727;object-fit:contain;margin-bottom:6px}
+[hidden]{display:none!important}.minimal header,.minimal footer,.minimal #pinFile,.minimal .pin,.minimal #overview,.minimal #tools button:not(#clear){display:none}
+@media(max-width:960px){h1{font-size:25px}header{top:12px;gap:5px}#pinFile{bottom:44px;max-width:166px}#pinFile span{font-size:15px}#tools button{height:36px;width:36px}button,select,.btn{padding:9px 11px;font-size:12px}#hint{font-size:11px}small{letter-spacing:1.3px}}
+@media(max-width:760px){#pinFile{bottom:99px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;max-width:90vw;padding:6px 14px}#pinFile span{display:inline;font:600 12px system-ui;margin-right:6px}header{flex-wrap:wrap}header>div{width:100%}#picker{flex:1;width:auto;min-width:0}#overview{top:115px}nav button{min-width:34px;font-size:16px;padding:0 8px}#drive{min-width:106px;font-size:12px}#tools{top:37%}footer{bottom:10px}#hint{font-size:10px}#tools button{width:34px;height:34px}.pin{padding:6px 9px}h1{font-size:22px}}
+@media(max-width:605px){.grid{grid-template-columns:1fr}dialog{padding:14px}#hint{max-width:310px}#pinFile{bottom:106px}}
+@media(max-height:470px){header{top:5px}header>div{width:auto}header small,#hint,#pinFile{display:none}#tools{top:23%}footer{bottom:5px}nav button{height:30px}#overview{top:58px}#tools button{width:30px;height:30px}}
+
+#overview{z-index:4}#pinFile{max-width:245px;border-radius:17px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.actions a,.actions button{font-size:12px;padding:9px 13px}
+#pinFile:hover{color:#152a27}
+@media(max-width:760px){#pinFile{max-width:92vw}#hint{max-width:93vw}#tools button{height:32px;width:32px}.actions{margin-right:60px}#dismiss{padding:7px}.actions a,.actions button{padding:7px 9px}}
+@media(min-width:530px) and (max-width:760px){header>div{width:auto}header{gap:5px;flex-wrap:nowrap}#picker{max-width:127px}header small{font-size:8px}header button,header .btn{padding:8px 9px}#overview{top:73px}}
+@media(min-width:530px) and (max-width:605px){.grid{grid-template-columns:1fr 1fr}.grid img{height:26vh}}
+@media(max-height:600px) and (max-width:760px){#pinFile{bottom:93px}}
+@media(max-width:450px){#hint{font-size:0}#hint:after{font-size:10px;content:'Drag to look · Tap the road to walk · AI study'}#tools{top:32%}}
+@media(min-width:761px) and (max-width:991px){#pinFile{max-width:155px}}
+</style></head><body>
+<div id="shade"></div><div id="markers"></div>
+<header><div><small>MAPSS　/　Free walk</small><h1>S Street NW, 1926</h1></div>
+<select id="picker" aria-label="Walk to an address"><option value="">Visit a house</option></select>
+<button onclick="toggleMap()" id="mapBtn">Map</button><a class="btn gold" href="./" id="toPanorama">360°</a><a href="studies/" id="gallery" class="btn">Photos</a></header>
+<section id="overview" hidden><div id="location"><small>WEST　·　2300 BLOCK　·　EAST</small><span id="meters"></span></div><div id="chart"></div><small>Choose a house to walk there</small></section>
+<div id="tools"><button onclick="toggleTags()" id="labels" aria-label="Toggle address labels" title="Address labels">#</button><button id="compass" onclick="turnAround()" title="Turn around" aria-label="Turn around"><svg viewBox="0 0 24 30"><path d="M12 0L19 16 12 13 5 16Z" fill="#f1b36e"/><path d="M12 29L19 16 12 19 5 16Z" fill="white"/></svg></button>
+<button onclick="zoom(-7)" aria-label="Zoom in">+</button><button onclick="zoom(7)" aria-label="Zoom out">−</button>
+<button id="clear" onclick="minimal()" title="Hide or show controls" aria-label="Hide or show controls">⛶</button>
+<button onclick="help()" title="Controls and sources" aria-label="Controls and sources">?</button></div>
+<button id="pinFile" onclick="fileAt(current)"><span id="title"></span><small id="action">House file ↗</small></button>
+<footer><nav>
+<button onclick="step(-1)" title="Previous house" aria-label="Previous house">‹</button>
+<button data-k="a" aria-label="Step left">←</button><button data-k="w" aria-label="Walk forward">↑</button>
+<button class="gold" id="drive" onclick="drive()">Walk west</button>
+<button data-k="s" aria-label="Walk back">↓</button><button data-k="d" aria-label="Step right">→</button>
+<button onclick="step(1)" title="Next house" aria-label="Next house">›</button>
+</nav><div id="hint">Drag to look 360°　·　Click the road or use WASD　·　AI reconstruction</div></footer>
+<dialog id="info"><button onclick="closeFile()" id="dismiss">Close ×</button><div id="record"></div></dialog>
+<div id="loading"><small>MAPSS　/　1926</small><b>Walking S Street</b><span id="status">Building the streetscape…</span><progress id="bar" max="12" value="0"></progress><a href="./">Return to 360° panoramas</a></div>
+<script>window.onerror=function(m){document.getElementById('status').textContent='Unable to start 3D. '+String(m).slice(0,120)};</script>
+<script src="vendor/three.min.js"></script>
+<script src="src/block.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/records.js"></script>
+<script src="src/landscape.js"></script>
+<script src="src/enrich.js"></script>
+<script src="src/cars.js"></script>
+<script src="src/nav.js"></script>
+</body></html>
