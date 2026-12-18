@@ -1,0 +1,62 @@
+MAPSS · 2300 block of S Street NW
+Built-in ImageGen · AI panorama studies
+JPEG copies for web delivery retain the original dimensions. These are visual interpretations of 1926. Reference numbers follow the file list in each entry. The common prompt is followed by the individual stop prompt.
+
+Make a SINGLE edge-to-edge 360-degree spherical equirectangular environment photograph texture, VR latlong 2:1 wide, maximum resolution, panoramic 360° horizontal by 180° vertical. A precisely stitched photographic sphere meant to be viewed from INSIDE with a VR viewer. Absolutely seamless wrap, left edge seamlessly continues the right. NOT a conventional wide angle landscape. Strict spherical projection like a street survey photosphere, real irregular straight street running left to right ACROSS the image, two distinct opposing vanishing points exactly 180 degrees apart at ONE QUARTER and THREE QUARTERS of frame width. Horizon halfway down. Center the frontal facade directly across the street at the MIDDLE of frame (x 50%), unpainted asphalt ROAD appearing twice receding in opposite directions at x25% and x75%, opposite side of the street at extreme left AND right edges. Road edges bow like sine waves around the camera. Zenith stretched pale light blue sky with delicate branches across top, nadir stretched asphalt at bottom, no tripod. 1.65m eye level in the middle of a 10-metre-wide residential road. Early December 1926, S Street NW, Kalorama, Washington DC. Clear mild afternoon, low angled sun from south-west, honey-coloured sunlight on red brick, dark ironwork and limestone trim, natural fine-grained film colour, real uneven tree shadows, crisp detailed photography, wonderful clarity. Bare deciduous trees with a few burnt umber leaves, thin period lampposts, concrete sidewalk, low stone and brick walls, trimmed evergreens. Occasional dry leaves, no snow. NO modern details, no overhead wires, no road markings, no signs, no text, no labels, no frame, no crowds, no fisheye circles, no split panels.
+
+2300.jpg
+studies/08-Approach-to-Hoover-1926-AI.png
+studies/01-West-from-Hoover-AI.png
+Stand in the road in front of Herbert Hoover's residence. Reconstruct the distinctive house from reference 1 as the broad stately mansion, seen face on exactly at the centre. Steep grey slate roof, twin tall chimneys, dormers, dark shutters, low brick garden wall and rounded white columned portico with curved balustrade. At left of it a little cross street and winter trees. To its right the other brick houses from reference 2 recede into the distance with ONE small 1920s dark sedan parked at curb, one distant figure. The opposite side is a garden wall and hedge with another stately hip-roofed brick mansion. Keep the street clear to walk in. No repeating houses.
+
+2301.jpg
+Street-Photos/mearns.png
+studies/04-North-Side-AI.png
+panoramas/2300.jpg
+We have crossed the road and are looking north. Center on the wide detached home from reference 1, its seven bays, hip roof, five dormers, paired chimneys, smooth small front lawn and pale columned rectangular porch. To its LEFT a long brick wall interspersed with hedges, fading into the distant pair from reference 2. On the RIGHT a little intersection with a street of trees. A small human figure with long brown coat and brimmed hat on sidewalk, walking away. Use reference 3 ONLY as a spatial panorama projection, street, season and lighting template. Change the houses. No cars in front.
+
+2310.jpg
+studies/02-Textile-Museum-AI.png
+studies/08-Approach-to-Hoover-1926-AI.png
+panoramas/2300.jpg
+We have walked 35m up the same block. EXACTLY IN THE CENTER see the tall, stately FLAT ROOF brick townhouse from LEFT EDGE of image 1. It has SIMPLE brick parapet across the top and one stone-framed Palladian window with little black wrought iron balcony over carved stone rectangular entrance, white shutters either side. Include as its right neighbour the broad dark slate mansard roof white-shuttered house from center of Image 1. To its left at a distance is detached house from ref 2, seen at an angle. One 1920s black sedan at LEFT curb. A man casually walking his terrier along sidewalk near next house. Dry day. Use ref 3 as template only for 360 projection, size and light.
+
+2320.jpg
+studies/02-Textile-Museum-AI.png
+studies/06-S-Street-Autumn-1926-AI.png
+panoramas/2300.jpg
+The camera is another 25m down this street, immediately outside the TEXTILE MUSEUM. Match the entire row as shown in reference 1 from left to right centred on the largest wide red brick building in the middle with its grey SLATE MANSARD ROOF, seven dormers, white shutters, pale rusticated ground level and a small classical triangular door pediment. Complete roof. Next on its right is a flat roof brick building with three big arched white windows like ref 2. On left a corner of brick home with black balcony and single arched window. A man in a long overcoat walking a little dog in front on sidewalk. One wine red vintage 1924 closed sedan near the left curb, tiny in image. Road is dry. Reference 3 defines season, lighting and panorama format ONLY, no copying the center house of image 3.
+
+2340.jpg
+studies/06-S-Street-Autumn-1926-AI.png
+studies/07-Wilson-Driveway-Winter-1926-AI.png
+studies/03-East-from-Wilson-AI.png
+panoramas/2300.jpg
+Camera immediately in front of Woodrow Wilson House, three storeys, tall rectangular dark red brick facade with a plain FLAT roof. Precisely centered on its iron balcony. Recreate the exact house shown on right of reference 1. The second reference is a DETAIL crop of the lowest two floors with low portico, precisely THREE arched windows on first upper floor, a single small curved iron balcony above door with just two pale columns, slim gas lamp and young tree in front of a small paved crescent driveway. The third reference shows a further row of small rectangular top floor windows above the arches. Keep all three floors, whole house, modest shrubs. To its LEFT the neighbouring mansard shuttered facade, to right fenced open garden with trees. Parked dark sedan well off to one side. NO people in front. Reference 4 defines spherical projection, season and lighting only, no copying its main house.
+
+2339.jpg
+studies/04-North-Side-AI.png
+panoramas/2300.jpg
+Facing north from the road. Exactly in center match the plainer of the two three-story urban townhouses in reference 1, the one on the RIGHT with white stone triangular portico, two columns, brick walls and five windows in a row on upper floor. Right adjoining a long brick wall and trees. Just to LEFT is the house shown on the LEFT of reference 1 with three small ornate balconies and circular carvings. Reproduce this pair faithfully. A postman in old blue wool uniform with cap and small leather satchel walking by wall to right, a burgundy 1920s sedan at left. Image 2 is for 360 projection, season and sunlight ONLY, change all houses.
+
+2343.jpg
+studies/04-North-Side-AI.png
+panoramas/2300.jpg
+Across the road facing north, centered exactly on the ornate elegant narrow dark red brick house at LEFT of reference 1. A street level stone trimmed rectangular entrance between two windows, THREE French doors each with little black wrought iron balconies and semicircular carved stone reliefs on the first upper floor just as in reference, three small top windows above that and a plain cornice. Its immediate right neighbor is the house with white classical triangular entrance pediment as in image 1. Left of the center house low garden wall and groups of trees and hedges. A single burgundy period sedan to RIGHT of facade and a distant blue-clad postman. Match the projection, season and sunlight in image 2, but change ALL houses.
+
+2346.jpg
+Street-Photos/waggaman.png
+studies/06-S-Street-Autumn-1926-AI.png
+panoramas/2300.jpg
+Near the far west end of this street, facing SOUTH exactly towards the modest cream-painted house in reference 1. FIVE upper windows, dark green shutters, five slate dormers, small recessed green entrance. To LEFT a grassy open garden lot, low iron fence, mature winter trees then the distant pale arches of the red Wilson house from ref 2. To the right a low wall and woods, road receding past a bend. Opposite a brick house and garden. One tiny period car in distance, a relaxing quiet day. Image 3 defines spherical projection, sunlight and season only. Do not copy the brick mansion from image 3.
+
+north-garden.jpg
+studies/04-North-Side-AI.png
+panoramas/2300.jpg
+Match the projection, sunlight and winter atmosphere and 360 view of the SECOND image. We now look across the road in the opposite direction at the NORTH side of the street. THE CENTER is a long brick boundary wall with low limestone cap and climbing green ivy in places, open private park-like vacant garden lots behind it with a mix of tall trees and winter shrubs. A narrow recessed wrought iron gate with a pair of flat-capped pale stone piers. Off to left in the distance, beyond the garden, see the pair of houses with balconies in reference one and a single small claret-coloured 1920s closed sedan parked at curb. Far to the right a distant hip roofed brick house and one tiny postman. The middle of this view must be the garden wall and open sky above trees. No house in the center! STREET VANISHING POINTS at x=15% and x=85% at height 56%.
+
+south-garden.jpg
+studies/06-S-Street-Autumn-1926-AI.png
+Street-Photos/waggaman.png
+panoramas/2300.jpg
+Match the projection, lighting and convincing 360 view of the LAST image, but we have walked further west. Center on a large OPEN GARDEN LOT with rough grass, sparse reddish bare trees and shrubs, a delicate low wrought iron fence capped by stone piers along the front edge. No building in the middle. Immediately to the LEFT see the RED BRICK THREE ARCHES Wilson House from the FIRST image in 3/4 perspective and its three arched windows with balcony and lamp, low shrubs. Its flat red brick side wall abuts the garden. To the RIGHT the modest white-painted slate mansard residence from second reference. ONE distant 1920s parked car. No people. Road vanishing points at x=15% and x=85% at height 56%.
