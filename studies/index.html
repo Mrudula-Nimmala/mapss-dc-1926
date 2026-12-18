@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S Street NW · Photographs and reconstructions | MAPSS</title>
+<link rel="stylesheet" href="gallery.css?v=5">
+<script src="gallery.js?v=5" defer></script>
+</head>
+<body>
+<header class="mast wrap">
+ <a class="brand" href="#study" aria-label="MAPSS street studies">
+ <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 29h30M4 26V11l12-8 12 8v15M8 26V13h16v13M13 26v-6a3 3 0 0 1 6 0v6M1 12 16 2l15 10"/></svg>MAPSS</a>
+ <span class="location">S Street NW &nbsp; / &nbsp; Washington, DC</span>
+ <nav><a href="#archive" class="archive-link">Original photos <span id="count"></span></a>
+ <a id="toWalk" href="../"><span class="long">Open the </span>360° walk ↗</a></nav>
+</header>
+<main class="wrap">
+ <section id="study" aria-label="Street studies">
+  <div class="topline">
+   <div aria-live="polite"><div class="eyebrow" id="place"></div><h1 id="title"></h1></div>
+   <div class="nav"><button aria-label="Previous view" id="back">←</button><span id="counter"></span><button aria-label="Next view" id="forward">→</button></div>
+  </div>
+  <div class="tools">
+   <div class="switch" role="group" aria-label="Display">
+    <button data-mode="pair" aria-pressed="true">Side by side</button>
+    <button data-mode="archive" aria-pressed="false">Original</button>
+    <button data-mode="colour" aria-pressed="false">Colour</button>
+    <button data-mode="slider" aria-pressed="false" id="compare">Compare edits</button>
+   </div>
+   <div id="selectBox"><label for="choice">Photo</label><select id="choice" aria-label="Choose original photograph"></select></div>
+  </div>
+  <div id="display" class="pair">
+   <figure id="archiveFig">
+    <div class="caption-line"><strong>Original photograph</strong><span id="date"></span></div>
+    <button class="print" id="originalView" aria-label="Enlarge original photograph"><img id="original" alt=""><span class="expand" aria-hidden="true">⛶</span></button>
+    <figcaption aria-live="polite"><b id="subject"></b><div id="credit"></div><div id="photoNote"></div><div class="links"><a id="source" target="_blank" rel="noopener">Archive record ↗</a><a id="downloadPhoto" download>Save photo ↓</a></div></figcaption>
+   </figure>
+   <figure id="colourFig">
+    <div class="caption-line colour"><strong id="aiTitle"></strong><span id="aiDate"></span></div>
+    <button class="print" id="colourView" aria-label="Enlarge colour study"><img id="current" alt=""><span class="expand" aria-hidden="true">⛶</span></button>
+    <figcaption><b id="caption"></b><div id="limits"></div><div class="links"><a id="save" download>Download colour PNG ↓</a><a id="otherMode" href="#study">Compare edits</a></div></figcaption>
+   </figure>
+   <figure id="sliderFig">
+    <div class="caption-line"><strong id="beforeLabel"></strong><span id="afterLabel"></span></div>
+    <div id="frame">
+     <img id="prev" alt=""><img id="next" alt=""><div id="handle"></div>
+     <input id="range" type="range" aria-label="Adjust comparison divider" min="1" max="99" value="50">
+    </div>
+    <figcaption><b id="sliderNote"></b><div>Drag the divider or use the arrow keys. Each slider has a fixed image pair.</div>
+    <div class="links"><button class="textbutton" id="returnPair">Return to side by side</button><a id="saveAlt" download>Download colour PNG ↓</a></div></figcaption>
+   </figure>
+  </div>
+  <nav id="strip" aria-label="Select a street view"></nav>
+ </section>
+ <section class="evidence" aria-labelledby="evtitle">
+  <div class="eyebrow">Reading the photographs</div>
+  <h2 id="evtitle">What the street tells us</h2>
+  <div class="observations">
+   <article><h3>Along the block</h3><p>In the Armistice Day crowd, follow the trees from the near path to the row of windows. The crowd hides the far curb. We can trace the façades, but the road width is an estimate.</p><button class="textbutton" data-evidence="armistice2">See the wide view · c. 1922 ↗</button></article>
+   <article><h3>At Wilson’s curb</h3><p>Look between the crowd and the drive. A tree and lamp sit close together, with a rough strip of paving against the road. The small blocks follow the curve of the drive.</p><button class="textbutton" data-evidence="funeral11">Inspect the drive · 1924 ↗</button></article>
+   <article><h3>At Hoover’s corner</h3><p>The brick wall follows the slope below the veranda. A STOP sign appears in the Hoover Library view. Its installation date remains unknown, so the new study leaves it out.</p><button class="textbutton" data-evidence="hooverLib">See the junction · 2300 ↗</button></article>
+  </div>
+  <details><summary>Research leads for 1926</summary>
+   <p>The <a href="https://upload.wikimedia.org/wikipedia/commons/8/8d/Hoover_Library_Audiovisual_Collection_-_Films_%281916-1978%29.pdf#page=8" target="_blank" rel="noopener">Hoover Library film inventory</a> lists a home movie made at 2300 S Street on 25 December 1926 under MP-66/056. We have not seen the footage and cannot confirm a street view. The <a href="https://hoover.archives.gov/photos-videos" target="_blank" rel="noopener">library’s audiovisual collection</a> is the contact for this record.</p>
+   <p>The <a href="https://dchistory.org/assets/uploads/sp0025.pdf#page=10" target="_blank" rel="noopener">DC History Center index</a> lists the 2300 block under S-1 / K-2. The slide’s date and subject need verification. Neither catalogue entry supplied pixels for these reconstructions.</p>
+  </details>
+ </section>
+ <section id="archive" aria-labelledby="originals">
+  <div class="eyebrow">Photographic archive &nbsp; / &nbsp; S Street NW</div>
+  <div class="archive-title"><h2 id="originals">Original photographs</h2><a href="#study">Back to studies ↑</a></div>
+  <p class="intro">The dated photographs span 1920–1973. No street photograph here has a confirmed 1926 date. The archive titles identify events such as Wilson’s funeral. We matched the architecture to the recorded address at 2340. Select a photograph to see the full frame, its catalogue record and what it documents.</p>
+  <div id="collection"></div>
+ </section>
+</main>
+<footer class="wrap"><span>MAPSS &nbsp; / &nbsp; 2300 block of S Street NW</span><a href="Sources.csv" download>Photo credits CSV ↓</a><a href="Prompts.txt">AI image prompts ↗</a></footer>
+<dialog id="viewer" aria-labelledby="largeTitle">
+ <div class="dialog-top"><span class="eyebrow" id="kind"></span><button id="dismiss" aria-label="Close enlarged view" autofocus>×</button></div>
+ <div class="light"><img id="large" alt=""></div>
+ <div class="dialog-bottom"><div><h3 id="largeTitle"></h3><div id="largeBy"></div><p id="largeNote"></p></div>
+ <div class="links"><a id="largeSource" target="_blank" rel="noopener">Archive record ↗</a><a id="raw" target="_blank" rel="noopener">Full size ↗</a><a id="saveLarge" download>Save image ↓</a></div></div>
+ <div class="dialog-nav"><div class="nav" id="browse"><button id="prevPhoto" aria-label="Previous original">←</button><span id="photoCounter"></span><button id="nextPhoto" aria-label="Next original">→</button></div>
+ <button id="match">Show with colour study →</button></div>
+</dialog>
+</body>
+</html>
