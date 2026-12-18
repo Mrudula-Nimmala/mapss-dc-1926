@@ -46,6 +46,11 @@ dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:
 @media(max-height:600px) and (max-width:760px){#pinFile{bottom:93px}}
 @media(max-width:450px){#hint{font-size:0}#hint:after{font-size:10px;content:'Drag to look · Tap the road to walk · AI study'}#tools{top:32%}}
 @media(min-width:761px) and (max-width:991px){#pinFile{max-width:155px}}
+#pace{position:fixed;bottom:30px;right:2.8%;font-size:12px;font-variant-numeric:tabular-nums}
+.minimal #pace{display:none}
+@media(max-width:760px){#pace{bottom:151px;right:50%;transform:translateX(50%);padding:5px 12px;font-size:11px}}
+@media(max-height:600px) and (max-width:760px){#pace{bottom:auto;top:103px;left:2.8%;right:auto;transform:none}}
+@media(max-height:470px){#pace{top:61px}}
 </style></head><body>
 <div id="shade"></div><div id="markers"></div>
 <header><div><small>MAPSS　/　Free walk</small><h1>S Street NW, 1926</h1></div>
@@ -57,6 +62,7 @@ dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:
 <button id="clear" onclick="minimal()" title="Hide or show controls" aria-label="Hide or show controls">⛶</button>
 <button onclick="help()" title="Controls and sources" aria-label="Controls and sources">?</button></div>
 <button id="pinFile" onclick="fileAt(current)"><span id="title"></span><small id="action">House file ↗</small></button>
+<button id="pace" onclick="changePace()" title="Change walking speed">Walk · 2.45 m/s</button>
 <footer><nav>
 <button onclick="step(-1)" title="Previous house" aria-label="Previous house">‹</button>
 <button data-k="a" aria-label="Step left">←</button><button data-k="w" aria-label="Walk forward">↑</button>
@@ -65,14 +71,15 @@ dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:
 <button onclick="step(1)" title="Next house" aria-label="Next house">›</button>
 </nav><div id="hint">Drag to look 360°　·　Click the road or use WASD　·　AI reconstruction</div></footer>
 <dialog id="info"><button onclick="closeFile()" id="dismiss">Close ×</button><div id="record"></div></dialog>
-<div id="loading"><small>MAPSS　/　1926</small><b>Walking S Street</b><span id="status">Building the streetscape…</span><progress id="bar" max="12" value="0"></progress><a href="./">Return to 360° panoramas</a></div>
+<div id="loading"><small>MAPSS　/　1926</small><b>Walking S Street</b><span id="status">Mapping 360° views onto S Street…</span><progress id="bar" max="13" value="0"></progress><a href="./">Return to 360° panoramas</a></div>
 <script>window.onerror=function(m){document.getElementById('status').textContent='Unable to start 3D. '+String(m).slice(0,120)};</script>
 <script src="vendor/three.min.js"></script>
 <script src="src/block.js"></script>
-<script src="src/scene.js"></script>
+<script src="src/scene.js?v=walk2"></script>
 <script src="src/records.js"></script>
-<script src="src/landscape.js"></script>
-<script src="src/enrich.js"></script>
-<script src="src/cars.js"></script>
-<script src="src/nav.js"></script>
+<script src="src/relief.js?v=walk2"></script>
+<script src="src/landscape.js?v=walk2"></script>
+<script src="src/enrich.js?v=walk2"></script>
+<script src="src/cars.js?v=walk2"></script>
+<script src="src/nav.js?v=walk2"></script>
 </body></html>

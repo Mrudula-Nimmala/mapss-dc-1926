@@ -2,11 +2,19 @@
 
 [Explore the block in 360°](https://mrudula-nimmala.github.io/mapss-dc-1926/) · [Free walk](https://mrudula-nimmala.github.io/mapss-dc-1926/walk.html) · [Photo archive](https://mrudula-nimmala.github.io/mapss-dc-1926/studies/)
 
-This MAPSS project explores eight buildings on the 2300 block of S Street NW. The main viewer pairs ten AI panorama images into eight linked viewpoints. Drag to turn, tap the road or use the street arrows to move. Choose a number for records, an archival source and a colour interpretation. On any stop, **Free walk** opens the continuous WebGL model near that house.
+This MAPSS project explores eight buildings on the 2300 block of S Street NW. The main viewer pairs ten AI panorama images into eight linked viewpoints. Drag to turn, tap the road or use the street arrows to move. Choose a number for records, an archival source and a colour interpretation. At any stop, **Free walk** carries the viewing direction into a continuous WebGL reconstruction near that house.
 
 ![AI panorama of Wilson House](panoramas/2340.jpg)
 
 *Imagined winter street view at 2340. Each reconstructed panorama joins two directions at the road. Some stops share parts of the opposite view. Building details, tree and car placement, lighting and apparent distances may change between views. These are artistic studies for 1926. No exact 1926 street photograph has been verified in the gallery.*
+
+## Walking without stops
+
+[Start at the east end](https://mrudula-nimmala.github.io/mapss-dc-1926/walk.html) and choose **Walk west**. Drag to turn while moving. Select a house or click the street to follow a path. The pace button cycles between a stroll, a walk and a brisk walk. **Map** shows the distance along the block. At the far end, choose **Walk east** to return.
+
+The same ten panorama images are mapped onto fixed surfaces in a single 3D scene. Doors, window surrounds, steps, roofs, boundary walls and vegetation sit at different depths. The road and horizon sample the same views. Walking moves one camera through the scene with bounded speed and turns, including when frames are delayed. It never swaps to a different panorama as you pass a house.
+
+This technique approximates geometry from AI illustrations. It cannot recover accurate depth from 1926. Some window bays repeat on side walls, details can look softer close up, and the 3D perspective differs from the original panoramic artwork. Slow devices may render movement at a lower resolution or speed. The **360°** link returns to the separate stop-by-stop viewer.
 
 ## Run locally
 
@@ -39,10 +47,10 @@ AI-generated colour, interiors, people, vehicles, landscaping and some architect
 
 ## Project layout
 
-- The panorama viewer opens at the root. The original continuous model is available at `walk.html`. The viewer files in `src/` contain the current viewer, historical records, 3D scene and navigation.
-- `assets/street.glb` is the walking model. `Street-Photos/` and `Hoover-Views/` supply images and textures.
+- The panorama viewer opens at the root. The continuous street is available at `walk.html`. The viewer files in `src/` contain the current viewer, historical records, 3D scene and navigation.
+- `assets/street.glb` provides the street base. `src/relief.js` places the house and garden textures from `panoramas/` on 3D surfaces. `Street-Photos/` and `Hoover-Views/` supply images and textures.
 - `S-Street-Earth.html` opens the gallery. `Hoover-Earth.html` opens the house study. Earlier standalone viewers remain available for context.
 - `S-Street-Photo-Earth.glb`, `Hoover-1926.glb` and `Hoover-1926.kmz` are separate exports. Google Earth is optional.
 - Three.js is distributed under the [MIT licence](vendor/LICENSE).
 
-Run `node tests/panoramas.cjs` to check panorama order, address and asset links. Run `node tests/routes.cjs` to check the 342 routes between the street endpoints, starting position, eight viewpoints and eight approaches. The tests use Node.js built-ins.
+Run `node tests/panoramas.cjs` to check panorama order, address and asset links. Run `node tests/routes.cjs` to check the 342 routes between the street endpoints, starting position, eight viewpoints and eight approaches. Run `node tests/free-walk.cjs` to check all ten panorama textures, house targets and full-length camera travel in both directions. The tests use Node.js and the included Three.js library.
