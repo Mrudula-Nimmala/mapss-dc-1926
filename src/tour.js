@@ -112,6 +112,9 @@ function render(){
   if(!hide){m.b.style.left=x+'px';m.b.style.top=y+'px'}
  }
  $('needle').style.transform='rotate('+(180-pan)+'deg)'
+ // Carry the selected bearing into the single-camera 3D walk.
+ const elevation=Math.atan((horizon-408-tilt)*Math.PI/half)*180/Math.PI
+ $('free').href='walk.html?bearing='+loopAngle(pan).toFixed(2)+'&elevation='+elevation.toFixed(2)+'#'+view.address
 }
 function request(){if(!raf)raf=requestAnimationFrame(tick)}
 function tick(t){

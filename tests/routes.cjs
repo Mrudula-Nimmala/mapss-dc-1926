@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert')
 const js=['block','scene','cars','nav'].map(x=>fs.readFileSync(require('path').join(__dirname,'..','src',x+'.js'),'utf8')).join('\n')
 const segment=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)))
-const def=segment('[lots,evidence]=','const T=THREE'),defs=segment('fronts={','PI=Math.PI')
+const def=segment('[lots,evidence]=','const T=THREE'),defs=segment('records=evidence,active=','PI=Math.PI')
 const core=segment('const lamps=','function stopWalk()'),vantage=segment('function vantage(','function visit(')
 const code='const '+def+'\nconst '+defs+'PI=Math.PI;\n'+segment('const vehicles=','function cars(')+core+vantage
 const pos={x:-13.2,z:25.6},index={0:'2300',1:'2310',2:'2320',3:'2340',4:'2346',5:'2301',6:'2339',7:'2343'}

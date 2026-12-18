@@ -1,10 +1,10 @@
-const vehicles=[[21.5,18.65,0x31251a],[47,25.36,0x223638],[74,18.65,0x46231e],[121,25.36,0x24252a]]
+const vehicles=[[21.5,18.65,0x382620],[47,25.36,0x223638],[74,18.65,0x5c251b],[121,25.36,0x402020]]
 function cars(far){
  const batch=new Map(),up=V(0,1,0),root=new T.Object3D(),o=new T.Object3D()
  let cube=new T.BoxGeometry(1,1,1),tube=new T.CylinderGeometry(1,1,1,20),ring=new T.TorusGeometry(.361,.069,10,32),rim=new T.TorusGeometry(.297,.02,6,28)
  let env=far.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
  const mat=(color,shine=40,reflectivity=.023)=>new T.MeshPhongMaterial({color,shininess:shine,envMap:env,reflectivity,combine:T.MixOperation})
- const rubber=mat(0x151414,7,.01),steel=mat(0x222023,70,.016),glass=mat(0x101c1c,97,.035),chrome=mat(0x92856d,70,.3),lamp=mat(0xffe4a4,45,.15),wood=mat(0x6b4020,20,.025)
+ const rubber=mat(0x151414,7,.01),steel=mat(0x222023,70,.016),glass=mat(0x1c2323,97,.158),chrome=mat(0x987c58,70,.27),lamp=mat(0xffe4a4,45,.15),wood=mat(0x6b4020,20,.025)
  function shape(g,m,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   let id=g.uuid+m.uuid;if(!batch.has(id))batch.set(id,[g,m,[]])
   o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);o.updateMatrix()
@@ -14,7 +14,7 @@ function cars(far){
  const disk=(m,x,y,z,r,h)=>shape(tube,m,x,y,z,r,h,r,PI/2)
  for(let [x,z,color] of vehicles){
   root.position.set(x,-.09,z);root.rotation.y=z<22?0:PI;root.updateMatrix()
-  let paint=mat(color,60,.017)
+  let paint=mat(color,72,.055)
   box(steel,0,.475,0,3.85,.18,1.27)
   box(paint,-.49,.898,0,2.51,.71,1.42)
   box(rubber,-.49,1.216,0,2.55,.055,1.45)

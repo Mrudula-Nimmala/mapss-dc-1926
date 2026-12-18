@@ -1,0 +1,80 @@
+// Exercise actual meshes and navigation without a browser or a GPU.
+const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs')
+const path=require('node:path')
+const T=require('../vendor/three.min.js')
+const source=name=>readFileSync(path.join(__dirname,'..','src',name+'.js'),'utf8')
+const nav=source('nav')
+const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return s.slice(i,j)}
+const block=source('block').slice(source('block').indexOf('[lots,evidence]='))
+const scene=source('scene')
+const ground=source('landscape')
+const code='const '+block+'\n'+scene.slice(scene.indexOf('const records=evidence'))+'\n'+
+ part(ground,'const fileOf=','const load=')+source('relief')+
+ ';return {active,elevations,streetscape,fileOf}'
+const hits=[],created=[]
+const make=(geometry,material)=>{const mesh=new T.Mesh(geometry,material);created.push(mesh);return mesh}
+const getMaterial=map=>new T.MeshBasicMaterial({map})
+const {active,elevations,streetscape,fileOf}=Function('T','object','flat','lit','hits','scene',code)(T,make,getMaterial,getMaterial,hits,new T.Scene())
+const photos={}
+for(const key of [...Object.keys(elevations),'north-garden','south-garden']){
+ const file=fileOf(key)
+ assert.equal(file,'panoramas/'+key+'.jpg')
+ const data=readFileSync(path.join(__dirname,'..',file))
+ assert.equal(data.readUInt16BE(0),0xffd8)
+ photos[key]=new T.Texture({width:1774,height:887})
+}
+const atlas=new T.Texture({width:768,height:768})
+streetscape(photos,atlas,atlas)
+assert.deepEqual(hits.map(h=>h.userData.a),active.map(a=>a[0]))
+for(const plate of Object.values(photos)){
+ const mesh=created.find(o=>o.material.map===plate)
+ assert.ok(mesh)
+ const {position,uv}=mesh.geometry.attributes
+ assert.ok(position.count>0&&position.count===uv.count)
+ assert.ok(position.array.every(Number.isFinite))
+ assert.ok(uv.array.every(x=>x>=0&&x<=1))
+ mesh.geometry.computeBoundingBox()
+ assert.ok(mesh.geometry.boundingBox.min.y>=-.01)
+ assert.ok(mesh.geometry.boundingBox.max.y<20)
+}
+// Advance the shipped animation code at different frame rates and inject a stall.
+// Check every step in both directions, including turns, speed changes and final braking.
+const motion=part(nav,'function smoothAngle','async function boot')
+const harness=Function('T',`
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(),pos=cam.position
+const PI=Math.PI,clamp=T.MathUtils.clamp,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
+let keys={};const sky={position:new T.Vector3()},r={render(){}},document={hidden:false}
+let t=1,yaw=0,pitch=0,last=0,focus=null,drag=null,dir=1,route=[],goal=null,look=null,velocity=0
+let tour=false,ready=true,dirty=true,fullScale=1,renderScale=1
+const $=()=>({open:false}),requestAnimationFrame=()=>{},adaptResolution=()=>{},updateUI=()=>{},button=()=>{},ground=()=>-.087
+${part(nav,"const paces=","function changePace")}
+${part(nav,"function drive()","function vantage")}
+const path=(x,z)=>[[x,z]]
+${motion}
+return function run(dt,start,sign,speed){
+ pos.set(start,1.583,22);dir=sign;pace=speed
+ yaw=-sign*PI/2;drive()
+ let steps=0,max=0,angle=0
+ while(goal&&steps<30000){
+  const previous=pos.clone(),heading=yaw
+  t+=steps===37?1250:dt
+  frame(t)
+  if((pos.x-previous.x)*sign<0||pos.z!==22||!Number.isFinite(pos.x))throw Error('Invalid step')
+  max=Math.max(max,previous.distanceTo(pos))
+  angle=Math.max(angle,Math.abs(yaw-heading))
+  steps++
+ }
+ return {x:pos.x,steps,max,angle,dir}
+}`)
+const run=harness(T)
+for(const dt of [1000/60,1000/30,70]){
+ for(const sign of [-1,1])for(const speed of [0,1,2]){
+  const result=run(dt,sign>0?-16:144,sign,speed)
+  assert.ok(Math.abs(result.x-(sign>0?144:-16))<.001)
+  assert.ok(result.max<=4.15*.05+.0001)
+  assert.ok(result.angle<=1.34*.05+.0001)
+  assert.equal(result.dir,-sign)
+ }
+}
+console.log('Verified 10 panorama maps on fixed 3D geometry, 8 house targets and 18 full-length walks with bounded camera steps.')

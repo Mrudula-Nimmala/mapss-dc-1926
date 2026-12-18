@@ -1,5 +1,12 @@
 const pos=cam.position,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
-let yaw=1.015,pitch=.165,keys={},current=4,goal=null,route=[],tour=false,look=null,drag=null,dir=1,labels=true,elapsed=0,last=0,moved=0,focus=null
+let yaw=1.015,pitch=.165,keys={},current=4,goal=null,route=[],tour=false,look=null,drag=null,dir=1,labels=true,last=0,velocity=0,focus=null
+const paces=[{label:'Stroll',speed:1.48},{label:'Walk',speed:2.45},{label:'Brisk',speed:4.15}]
+let pace=1
+function changePace(){
+ pace=(pace+1)%paces.length
+ $('pace').textContent=paces[pace].label+' · '+paces[pace].speed+' m/s'
+ $('pace').title='Change walking speed'
+}
 let address=i=>views[i][0],indexOf=a=>views.findIndex(v=>v[0]===a),lot=i=>active.find(l=>l[0]===address(i))
 const pins=active.map(([a,x,z])=>{
  let i=indexOf(a),el=document.createElement('button')
@@ -20,7 +27,7 @@ function select(i){
 }
 function fileAt(i){select(i);compare()}
 function help(){
- stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, hold the arrow buttons, or move with WASD. Shift speeds up walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west or east follows the street while you look around. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Eight exterior reconstructions share one continuous 3D block. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
+ stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, hold the arrow buttons, or move with WASD. Choose a speed with the pace button. Shift speeds up keyboard walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west or east follows the street while you look around. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Ten AI panorama images supply the 3D fronts, gardens, road and horizon along this continuous block. Some windows are repeated on side walls. The panoramas are interpretations of the archival evidence. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
  $('info').showModal()
 }
 const lamps=[-20,-8,15,39,62,88,108,131,154,177]
@@ -66,26 +73,28 @@ function path(x,z){
 function button(){
  let b=$('drive');b.classList.toggle('running',!!goal);b.textContent=goal?'Stop walk':'Walk '+(dir===1?'west':'east')
 }
-function stopWalk(){route=[];goal=null;look=null;focus=null;tour=false;button();dirty=true}
+function stopWalk(){velocity=0;route=[];goal=null;look=null;focus=null;tour=false;button();dirty=true}
 function face(x,y,z){look=[Math.atan2(x-pos.x,pos.z-z),Math.atan2(y-pos.y,Math.hypot(x-pos.x,z-pos.z))]}
 function turnAround(){stopWalk();dir=-dir;look=[yaw+PI,.065];button()}
 function drive(){
  if(goal)return stopWalk()
+ keys={}
  if(pos.x>142)dir=-1;if(pos.x< -14)dir=1
- let x=dir===1?143:-15
+ const x=dir===1?144:-16
  route=path(pos.x,22).concat([[x,22]])
- tour=true;goal='walk';look=[dir*PI/2-.21,.085];button()
+ tour=true;goal='walk';look=[dir*PI/2-.155,.101];button()
 }
 function vantage(i){
  let [a,x,z,w]=lot(i),d=z<22?1:-1
- let Z=z+20.5*d
+ // Keep the museum entry view on the street side of the near lamp.
+ let Z=z+(a==='2320'?17.85:20.5)*d
  for(let dx of [0,-1,1,-2,2,-3,3,-4,4])if(free(x+dx,Z)&&free(Math.round((x+dx)*2)/2,Math.round(Z*2)/2))return [x+dx,Z]
  return [x,22]
 }
 function visit(i,near=false){
- stopWalk();select(i);if(!$('overview').hidden)toggleMap()
+ keys={};stopWalk();select(i);if(!$('overview').hidden)toggleMap()
  let [a,X,Z]=lot(i),[x,z]=near?[X,Z<22?12:32]:vantage(i);route=path(x,z);goal='house';focus=i;button()
- if(route.length){let [X,Z]=route[0];face(X,2.5,Z)}
+ if(route.length){const [X,Z]=route.find(([x,z])=>Math.hypot(pos.x-x,pos.z-z)>3)||route[route.length-1];face(X,1.96,Z)}
 }
 function aimAt(i){
  let [a,x,z,,,h]=lot(i),dist=Math.hypot(x-pos.x,z-pos.z)
@@ -98,7 +107,28 @@ function step(d){
 }
 $('picker').onchange=e=>{if(e.target.value)visit(+e.target.value);e.target.value='';e.target.blur()}
 function zoom(delta){cam.fov=clamp(cam.fov+delta,32,89);cam.updateProjectionMatrix();dirty=true}
-function resize(){r.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(2550000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true}
+let fullScale=1,renderScale=1,slowFrames=0,previousRender=0
+function resize(){
+ fullScale=Math.min(devicePixelRatio,1.5,Math.sqrt(1850000/(innerWidth*innerHeight)))
+ renderScale=fullScale;slowFrames=0
+ r.setPixelRatio(fullScale);r.setSize(innerWidth,innerHeight)
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true
+}
+// Lower only the drawing buffer on slower devices. Keep camera, CSS layout,
+// hit testing and all loaded surface maps stable across quality changes.
+function adaptResolution(t,moving){
+ const elapsed=t-previousRender
+ previousRender=t
+ if(moving&&elapsed<400&&elapsed>40)slowFrames++
+ else slowFrames=Math.max(0,slowFrames-1)
+ let next=renderScale
+ if(slowFrames>=8){
+  next=Math.max(.58*fullScale,renderScale*.80)
+  slowFrames=0
+ }
+ if(!moving){next=fullScale;slowFrames=0}
+ if(next!==renderScale){r.setPixelRatio(next);renderScale=next}
+}
 onresize=resize;resize()
 function point(e){
  let ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX*2/innerWidth-1,1-e.clientY*2/innerHeight),cam)
@@ -126,7 +156,7 @@ onkeydown=e=>{
  if($('info').open||e.target.tagName==='SELECT')return
  let k=e.key.toLowerCase()
  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e'].includes(k)){
-  e.preventDefault();stopWalk();keys[k]=true
+  e.preventDefault();if(!e.repeat){if(goal||look)stopWalk();keys[k]=true}
  }else if(k==='escape'){stopWalk();document.body.classList.remove('minimal')}
  else if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)drive()}
  else if(k==='i')fileAt(current)
@@ -135,10 +165,18 @@ onkeydown=e=>{
 }
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 onblur=()=>{keys={};drag=null}
+document.addEventListener("visibilitychange",()=>{last=performance.now();if(document.hidden){keys={};drag=null}})
 document.querySelectorAll('[data-k]').forEach(b=>{
- b.style.touchAction='none';b.onpointerdown=e=>{stopWalk();b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true}
- b.onlostpointercapture=()=>keys[b.dataset.k]=false
- b.onclick=e=>{if(!e.detail){stopWalk();keys[b.dataset.k]=true;setTimeout(()=>keys[b.dataset.k]=false,210)}}
+ const key=b.dataset.k
+ let pressed,timer
+ b.style.touchAction='none'
+ b.onpointerdown=e=>{clearTimeout(timer);stopWalk();pressed=performance.now();b.setPointerCapture(e.pointerId);keys[key]=true}
+ b.onlostpointercapture=()=>{
+  const left=235-(performance.now()-pressed)
+  if(left>0)timer=setTimeout(()=>keys[key]=false,left)
+  else keys[key]=false
+ }
+ b.onclick=e=>{if(!e.detail){clearTimeout(timer);stopWalk();keys[key]=true;timer=setTimeout(()=>keys[key]=false,235)}}
 })
 function updateUI(){
  $('compass').firstElementChild.style.transform='rotate('+(PI-yaw)+'rad)'
@@ -151,47 +189,70 @@ function updateUI(){
   let el=pins[i],d=z<22?1:-1,v=V(x,3.72,z+d*1.92),dist=v.distanceTo(pos)
   v.project(cam)
   let X=innerWidth*(1+v.x)/2,Y=innerHeight*(1-v.y)/2
-  let score=dist+Math.min(15,Math.abs(v.x)*5)+(v.z>1||v.z<0?60:0)
+  const across=Math.abs(wrap(Math.atan2(x-pos.x,pos.z-(z+d*1.92))-yaw))
+  const score=dist+across*12+(v.z>1||v.z<0?50:0)-(address(current)===a?2:0)
   if(score<near){near=score;nearest=indexOf(a)}
   el.hidden=!labels||dist>72||v.z>1||v.z<0||X<31||X>innerWidth-51||Y<(innerWidth<760?144:110)||Y>innerHeight-108||taken.some(([a,b])=>Math.abs(X-a)<61&&Math.abs(Y-b)<37)
   if(!el.hidden){el.style.left=X+'px';el.style.top=Y+'px';taken.push([X,Y])}
  })
- if(!focus&&nearest!==current)select(nearest)
+ if(focus===null&&nearest!==current)select(nearest)
+}
+// Bound both linear and angular displacement, including the first frame after
+// the tab was hidden. There is no snap to a stop or camera change on arrival.
+function smoothAngle(delta,dt){
+ return clamp(delta*(1-Math.exp(-dt*3.35)),-1.34*dt,1.34*dt)
+}
+function travelSpeed(previous,target,dt){
+ return previous+clamp(target-previous,-4.6*dt,3.4*dt)
+}
+function followPath(dt){
+ while(route.length&&Math.hypot(route[0][0]-pos.x,route[0][1]-pos.z)<.001)route.shift()
+ if(!route.length){
+  if(focus!==null)aimAt(focus)
+  if(tour)dir=-dir;else if(pos.x>140)dir=-1;else if(pos.x< -12)dir=1
+  goal=null;focus=null;tour=false;velocity=0;button()
+  return
+ }
+ const [x,z]=route[0],len=Math.hypot(x-pos.x,z-pos.z)
+ const activePace=paces[pace].speed
+ const cruise=goal==='house'?Math.min(4.9,activePace*1.53):activePace
+ const target=route.length===1?Math.min(cruise,Math.sqrt(5*len)):cruise
+ velocity=travelSpeed(velocity,target,dt)
+ const k=Math.min(1,velocity*dt/len)
+ pos.x+=(x-pos.x)*k;pos.z+=(z-pos.z)*k
+ if(focus!==null&&route.length===1&&len<10&&!drag)aimAt(focus)
+ if(k===1)route.shift()
 }
 function frame(t){
  requestAnimationFrame(frame)
- let dt=Math.min(.08,(t-last)*.001);last=t
- if(!ready||$('info').open)return
- let f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)
- let turn=(keys.e||0)-(keys.q||0),before=pos.clone()
- if(turn){yaw+=turn*dt*1.55;dirty=true}
+ const dt=clamp((t-last)*.001,0,.05)
+ last=t
+ if(!ready||$('info').open||document.hidden)return
+ const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)
+ const turn=(keys.e||0)-(keys.q||0)
+ if(turn){yaw+=turn*dt*1.4;dirty=true}
  if(f||s){
-  let step=dt*(keys.shift?6.6:2.7)/Math.hypot(f,s),x=pos.x+step*(Math.sin(yaw)*f+Math.cos(yaw)*s),z=pos.z+step*(-Math.cos(yaw)*f+Math.sin(yaw)*s)
+  velocity=travelSpeed(velocity,keys.shift?5.5:paces[pace].speed,dt)
+  const step=dt*velocity/Math.hypot(f,s),x=pos.x+step*(Math.sin(yaw)*f+Math.cos(yaw)*s),z=pos.z+step*(-Math.cos(yaw)*f+Math.sin(yaw)*s)
   if(free(x,pos.z))pos.x=x
   if(free(pos.x,z))pos.z=z
   dirty=true
  }else if(goal){
-  if(route.length){
-   let [x,z]=route[0],len=Math.hypot(x-pos.x,z-pos.z),speed=tour?2.45:goal==='house'?Math.min(13,3+len*.36):4.6
-   let k=Math.min(1,speed*dt/(len||1))
-   pos.x+=(x-pos.x)*k;pos.z+=(z-pos.z)*k
-   if(len<.025||k===1)route.shift()
-   if(focus&&route.length===1&&len<14&&!drag){aimAt(focus)}
-  }else{
-   if(focus)aimAt(focus)
-   if(tour)dir=-dir;else if(pos.x>140)dir=-1;else if(pos.x< -12)dir=1
-   goal=null;focus=null;tour=false;button()
-  }
+  followPath(dt)
   dirty=true
- }
+ }else velocity=0
  if(look){
-  let k=1-Math.exp(-dt*5.3),diff=wrap(look[0]-yaw);yaw+=diff*k;pitch+=(look[1]-pitch)*k
-  if(Math.abs(diff)+Math.abs(look[1]-pitch)<.001)look=null
+  const diff=wrap(look[0]-yaw)
+  yaw+=smoothAngle(diff,dt);pitch+=smoothAngle(look[1]-pitch,dt)
+  if(Math.abs(diff)+Math.abs(look[1]-pitch)<.0005)look=null
   dirty=true
  }
- if(!dirty)return
- dirty=false;moved+=before.distanceTo(pos)
- pos.y=ground(pos.x,pos.z)+1.67+((f||s||goal)?.021*Math.sin(moved*4.7):0)
+ if(!dirty&&(renderScale===fullScale||drag))return
+ adaptResolution(t,!!(goal||look||f||s||turn||drag))
+ dirty=false
+ const eye=ground(pos.x,pos.z)+1.67
+ pos.y+=(eye-pos.y)*(1-Math.exp(-dt*14))
+ if(Math.abs(eye-pos.y)>.0005)dirty=true
  cam.rotation.set(pitch,-yaw,0,'YXZ')
  sky.position.copy(pos)
  r.render(scene,cam);updateUI()
@@ -200,11 +261,22 @@ async function boot(){
  let i=indexOf(location.hash.slice(1))
  if(i>=4){let [x,z]=vantage(i);pos.set(x,1.67,z);let [,X,Z,,,h]=lot(i);face(X,h*.465,Z);[yaw,pitch]=look;look=null;select(i)}
  else{pos.set(-13.2,1.67,25.6);yaw=cam.aspect<1.5?1.02:.993;pitch=.195;select(4)}
+ const entry=new URLSearchParams(location.search)
+ if(entry.has('bearing')&&Number.isFinite(+entry.get('bearing'))){
+  yaw=wrap(+entry.get('bearing')*PI/180)
+  pitch=clamp((+entry.get('elevation')||0)*PI/180,-.92,.92)
+  if(Math.abs(Math.sin(yaw))>.5)dir=Math.sin(yaw)>0?1:-1
+ }
+ if(pos.x>120)dir=-1
+ pos.y=ground(pos.x,pos.z)+1.67
+ button()
  const modelReady=loadModel()
- const names=['surfaces','elm','horizon','door',...Object.keys(fronts)]
- const mats=await Promise.all(names.map(async k=>{let tx=await load(k);$('bar').value++;if(fronts[k]||k==='door')facades[k]=tx;return tx}))
+ const names=['surfaces','elm','horizon',...Object.keys(elevations),'north-garden','south-garden']
+ const mats=await Promise.all(names.map(async k=>{let tx=await load(k);$('bar').value++;return tx}))
  await modelReady
- world(...mats);ready=true;dirty=true;r.shadowMap.needsUpdate=true;frame(performance.now());$('loading').hidden=true
+ const photoSet=Object.fromEntries(names.slice(3).map((key,i)=>[key,mats[i+3]]))
+ world(mats[0],mats[1],mats[2],photoSet)
+ ready=true;dirty=true;r.shadowMap.needsUpdate=true;frame(performance.now());$('loading').hidden=true
  if(i>=4&&new URLSearchParams(location.search).has('steps'))visit(i,true)
 }
 if(location.protocol==="file:")$('status').textContent="Run python -m http.server 8000 from the project directory and open http://localhost:8000"
