@@ -1,21 +1,31 @@
 // A continuous sky surrounds the viewer. Mirror the illustrated horizon and blend into the zenith.
-function atmosphere(far){
+function atmosphere(far,plates){
  far.wrapS=T.MirroredRepeatWrapping
  const material=new T.ShaderMaterial({
- uniforms:{distant:{value:far}},side:T.BackSide,depthWrite:false,
+ uniforms:{distant:{value:far},garden:{value:plates["north-garden"]},west:{value:plates["2340"]}},side:T.BackSide,depthWrite:false,
  vertexShader:'varying vec3 direction; void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform sampler2D distant;varying vec3 direction;
+ fragmentShader:`uniform sampler2D distant,garden,west;varying vec3 direction;
  void main(){
   vec3 d=normalize(direction);
   float el=asin(d.y);
   float u=(atan(d.z,d.x)/6.28318530718+.5)*6.;
   float v=clamp(.184+1.205*el,0.,1.);
   vec3 distantCol=texture2D(distant,vec2(u,v)).rgb;
-  vec3 skyCol=mix(vec3(.49,.68,.98),vec3(.09,.245,.49),smoothstep(.07,1.36,el));
+  vec3 skyCol=mix(vec3(.59,.73,.98),vec3(.16,.33,.60),smoothstep(.07,1.36,el));
   vec3 color=mix(distantCol,skyCol,smoothstep(.246,.61,el));
   color=mix(vec3(.664,.631,.56),color,.56+.44*smoothstep(-.02,.085,el));
+  // Reproject the edge of the panorama into the distant tree line.
+  float phase=abs(2.*fract(u*.8333333)-1.);
+  vec3 canopy=texture2D(garden,vec2(.337+.194*phase,.532+el*.84)).rgb;
+  float horizon=smoothstep(-.025,.06,el)*(1.-smoothstep(.17,.435,el));
+  color=mix(color,canopy,horizon*.91);
+  float lane=atan(d.z,abs(d.x));
+  float road=1.-smoothstep(.06,.26,abs(lane));
+  vec2 imageUV=vec2(d.x>0.?.876:.126,.44)+vec2(lane*.32,el*.64);
+  vec3 beyond=texture2D(west,imageUV).rgb;
+  color=mix(color,beyond,road*.63*(1.-smoothstep(.09,.38,abs(el))));
   float glare=max(0.,dot(d,normalize(vec3(-.63,.57,.5))));
-  color+=vec3(1.,.92,.71)*(.48*pow(glare,17.)+2.45*pow(glare,690.));
+  color+=vec3(1.,.92,.71)*(.26*pow(glare,17.)+2.45*pow(glare,690.));
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
  }`
@@ -23,17 +33,37 @@ function atmosphere(far){
  sky=object(new T.SphereGeometry(290,52,32),material,0,0,0,false);sky.renderOrder=-100
 }
 function detailGround(){
+ // Slender ribs, finial and bronze bands around the original lamp globes.
+ const bronze=new T.MeshPhongMaterial({color:0x483828,shininess:26})
+ const parts=[],anchor=new T.Object3D()
+ function trim(x,y,z,radius,length,tilt=0,rotation=0){
+  anchor.position.set(x,y,z);anchor.scale.set(radius,length,radius)
+  anchor.rotation.set(0,rotation,tilt,'YXZ');anchor.updateMatrix();parts.push(anchor.matrix.clone())
+ }
+ for(const x of lamps)for(const s of [-1,1]){
+  const z=22+s*5.22
+  for(const [y,r,h] of [[.26,.2,.052],[.89,.136,.048],[3.57,.102,.06],[3.77,.203,.05],[4.02,.259,.024],[4.24,.157,.056],[4.43,.044,.092]])trim(x,y,z,r,h)
+  for(let i=0;i<6;i++){
+   const a=PI*i/3
+   for(const [y,r,h,k] of [[3.895,.222,.22,-.241],[4.128,.191,.247,.475]])trim(x+r*Math.cos(a),y,z-r*Math.sin(a),.012,h,k,a)
+  }
+ }
+ const lanterns=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,12),bronze,parts.length)
+ parts.forEach((m,i)=>lanterns.setMatrixAt(i,m))
+ scene.add(lanterns)
  let canvas=document.createElement('canvas');canvas.width=canvas.height=128
  let g=canvas.getContext('2d'),gradient=g.createRadialGradient(64,64,0,64,64,64)
- gradient.addColorStop(0,'#241708e8');gradient.addColorStop(.46,'#25160988');gradient.addColorStop(1,'#35220d00')
+ gradient.addColorStop(0,'#140e0bef');gradient.addColorStop(.46,'#160f11a9');gradient.addColorStop(1,'#35220d00')
  g.fillStyle=gradient;g.fillRect(0,0,128,128)
- let dark=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,opacity:.87,depthWrite:false})
+ const contact=new T.CanvasTexture(canvas)
+ contact.colorSpace=T.SRGBColorSpace
+ let dark=new T.MeshBasicMaterial({map:contact,transparent:true,opacity:.97,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
  let matrices=[],d=new T.Object3D()
  function smudge(x,y,z,w,h){
   d.position.set(x,y,z);d.rotation.set(-PI/2,0,0);d.scale.set(w,h,1);d.updateMatrix();matrices.push(d.matrix.clone())
  }
  for(let [x,z] of vehicles){
-  smudge(x,-.081,z,6.3,3.05);smudge(x,-.079,z,5.2,2.32)
+  smudge(x,-.081,z,7,3.45);smudge(x,-.079,z,5.5,2.59)
   for(let dx of [-1.378,1.372])for(let dz of [-.762,.762])smudge(x+dx,-.075,z+dz,.96,.52)
  }
  for(let [x,z] of trees)smudge(x,.021,z,2.6,2.3)
@@ -47,11 +77,11 @@ function detailGround(){
  let shade=new T.InstancedMesh(new T.PlaneGeometry(),dark,matrices.length)
  matrices.forEach((t,i)=>shade.setMatrixAt(i,t));scene.add(shade)
  // Small clusters of individual fallen leaves sit in the gutter and beyond the curb.
- let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,2750)
+ let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,5800)
  for(let i=0;i<leaves.count;i++){
-  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?7.6+1.02*random():4.58-1.72*rnd**3
+  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?7.6+1.02*random():4.7-2.32*rnd**4
   d.position.set(x,(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.023+random()*.03,.019+random()*.016,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
-  leaves.setColorAt(i,new T.Color([0x684630,0x896647,0x956236,0xab8551,0x48301d,0x492c19][Math.floor(random()*6)]))
+  leaves.setColorAt(i,new T.Color([0xcc813d,0xba7640,0xac6b3a,0xe6a266,0x815532,0x714128][Math.floor(random()*6)]))
  }
  leaves.receiveShadow=true;scene.add(leaves)
 }
@@ -62,6 +92,9 @@ function boughTexture(){
   let u=x+Math.sin(a)*L,v=y-Math.cos(a)*L
   b.beginPath();b.moveTo(x,y);b.quadraticCurveTo((x+u)/2+L*(random()-.5)*.26,(y+v)/2+L*(random()-.5)*.26,u,v)
   b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.6+(.047*n*n);b.stroke()
+  if(n===1&&random()<.085){
+   b.fillStyle=random()<.65?'#92491e':'#ab6b29';b.beginPath();b.ellipse(u,v,1.8,3.1,a,0,2*Math.PI);b.fill()
+  }
   if(n<=0)return
   sprig(u,v,a+(random()-.5)*.55,L*(.64+random()*.21),n-1)
   let k=.49+random()*.4
@@ -69,15 +102,4 @@ function boughTexture(){
  }
  for(let index=0;index<5;index++)sprig(192,383,(index-2)*.38,71+random()*32,7)
  let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t
-}
-function sideSashes(){
- let pane=sample(facades['2301'],533,432,46,104)
- let material=flat(pane,0xc9c7be),sash=new T.PlaneGeometry(1,1)
- for(let [a,x,z,w,depth,h] of active){
-  if(a==='2300')continue
-  for(let s of [-1,1])for(let factor of [.21,.5,.79])for(let y of [1.1,h*.4,h*.71]){
-   let m=object(sash,material,x+s*(w/2+.115),y+h*.092,z+(z<22?-1:1)*factor*depth,false)
-   m.scale.set(1.22,h*.184,1);m.rotation.y=s*PI/2
-  }
- }
 }

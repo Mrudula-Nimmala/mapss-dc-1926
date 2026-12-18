@@ -11,4 +11,4 @@ async function loadModel(){
 function array(i){let a=g.accessors[i],b=g.bufferViews[a.bufferView];return new (a.type==='SCALAR'?Uint32Array:Float32Array)(bytes.buffer,off+8+b.byteOffset,b.byteLength/4)}
 let seed=12;function random(){seed=1664525*seed+1013904223>>>0;return seed/4294967296}
 
-const records=evidence,fronts={"2300": ["Hoover-Views/01-Prototype.png", 290, 301, 1236, 774], "2310": ["Street-Photos/myers.png", 162, 84, 1378, 933], "2320": ["Street-Photos/museum.png", 20, 278, 1516, 917], "2340": ["Street-Photos/wilson.png", 270, 55, 1280, 900], "2301": ["Street-Photos/mearns.png", 154, 349, 1384, 902], "2339": ["Street-Photos/hagner.png", 263, 38, 1284, 967], "2343": ["Street-Photos/aleshire.png", 184, 85, 1361, 953], "2346": ["Street-Photos/waggaman.png", 302, 288, 1229, 881]},active=lots.filter(([a])=>fronts[a]),PI=Math.PI,clamp=T.MathUtils.clamp
+const records=evidence,active=lots.filter(([a])=>records[a] && !['2315','2325','2344','2347'].includes(a)),PI=Math.PI,clamp=T.MathUtils.clamp
