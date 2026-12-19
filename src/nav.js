@@ -35,14 +35,16 @@ function help(){
  stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, tap an arrow to move 1.5 metres or hold it for continuous movement. WASD and the arrow keys also work. Choose a speed with the pace button. Shift speeds up keyboard walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west and Walk east follow the street while you look around. Press Stop walk to pause, or choose the opposite direction to reverse. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Ten AI panorama images supply the 3D fronts, gardens, road and horizon along this continuous block. Side walls and landscaping are approximations. The panoramas are interpretations of the archival evidence. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
  $('record').insertAdjacentHTML('beforeend',`<h3>Reading the street</h3>
  <p>The <a href="Hoover-Views/LOC-2016823691.jpg">Hoover corner photograph</a> (<a href="https://www.loc.gov/item/2016823691/">National Photo Company, 1920–21</a>) shows a narrow raised curb, a planted strip and a clear walk behind it. The model extends that arrangement along the block.</p>
- <p>Two 1926 Washington views informed the tree silhouettes and shade. <a href="https://hdl.loc.gov/loc.pnp/stereo.1s06002">Keystone View Company</a> shows branching over a path by the Washington Monument. <a href="https://www.loc.gov/pictures/item/2016888117/">Harris &amp; Ewing</a> shows tree rows on Pennsylvania Avenue during a Klan march. Neither shows S Street. Tree sizes, winter branches, paving joints and wear are illustrative.</p>`)
+ <p>Two 1926 Washington views informed the tree silhouettes and shade. <a href="https://hdl.loc.gov/loc.pnp/stereo.1s06002">Keystone View Company</a> shows branching over a path by the Washington Monument. <a href="https://www.loc.gov/pictures/item/2016888117/">Harris &amp; Ewing</a> shows tree rows on Pennsylvania Avenue during a Klan march. Neither shows S Street. Tree sizes, paving, corner radii and the short cross streets at either end are illustrative. Select a turn in the address menu, then click down a side street to explore.</p>`)
  $('info').showModal()
 }
-const lamps=[-20,-8,15,39,62,88,108,131,154,177]
+const lamps=[-8,15,39,62,88,108,131,177]
 // Place street trees on the curbside planting strip. Keep the surveyed x positions.
 for(const tree of trees)tree[1]=22+Math.sign(tree[1]-22)*5.79
 function free(x,z,pad=0){
- if(x< -16||x>144||z<9.38||z>34.02)return false
+ if(x< -24||x>156||z<3||z>41)return false
+ const cross=Math.min(Math.abs(x+21),Math.abs(x-153))
+ if(cross<7.85-pad&&Math.abs(z-22)>8.99-pad)return true
  if(Math.abs(z-22)>8.99-pad&&!active.some(([,X,Z])=>Math.abs(X-x)<1.36-pad&&(z-22)*(Z-22)>0))return false
  if(trees.some(([X,Z])=>(X-x)**2+(Z-z)**2<(.617+pad)**2))return false
  if(lamps.some(X=>(X-x)**2+(Math.abs(z-22)-5.22)**2<(.49+pad)**2))return false
@@ -50,15 +52,20 @@ function free(x,z,pad=0){
  return true
 }
 function ground(x,z){
+ const dx=Math.min(Math.abs(x+21),Math.abs(x-153)),dz=Math.abs(z-22)
+ if(dx<8.35){
+  const offset=Math.hypot(8.35-dx,Math.max(0,9.4-dz))-4.65
+  return .025-.112*clamp(.5+offset*3,0,1)
+ }
  let d=Math.abs(z-22),h=-.087*(1-clamp((d-4.56)*3,0,1))
  if(d>10)h+=Math.abs(x)<1.52&&z<14?clamp((12.98-z)*.53,0,1.51):clamp((d-11.94)*.53,0,.66)
  return h
 }
 // Half-metre walkable grid. Direct sight lines let the route cut across open paving.
-const width=321,height=50,n=width*height,mask=new Uint8Array(n),coords=id=>[id%width/2-16,Math.floor(id/width)/2+9.5]
+const width=361,height=77,n=width*height,mask=new Uint8Array(n),coords=id=>[id%width/2-24,Math.floor(id/width)/2+3]
 for(let i=0;i<n;i++)mask[i]=+free(...coords(i),.115)
 function path(x,z){
- let at=(x,z)=>Math.round((x+16)*2)+width*Math.round((z-9.5)*2)
+ let at=(x,z)=>Math.round((x+24)*2)+width*Math.round((z-3)*2)
  let start=at(pos.x,pos.z),end=at(x,z),q=new Int32Array(n),prev=new Int32Array(n).fill(-1),tail=1
  q[0]=start;prev[start]=start
  for(let j=0;j<tail;j++){
@@ -103,7 +110,7 @@ function drive(sign=dir){
  if(pos.x<=-15.99)dir=1
  const x=dir===1?144:-16
  // Join the clear centre lane diagonally and move down the street from the first frame.
- const join=pos.x+dir*Math.min(Math.abs(x-pos.x),Math.abs(pos.z-22)*1.6)
+ const join=pos.x+Math.sign(x-pos.x)*Math.min(Math.abs(x-pos.x),Math.abs(pos.z-22)*1.6)
  route=Math.abs(pos.z-22)<.01?[]:path(join,22)
  if(!route.length&&Math.abs(pos.z-22)>.01)route=path(pos.x,22)
  route.push([x,22])
@@ -132,7 +139,15 @@ function step(d){
  const j=list.indexOf(current)
  if(list[j+d]!==undefined)visit(list[j+d])
 }
-$('picker').onchange=e=>{if(e.target.value)visit(+e.target.value);e.target.value='';e.target.blur()}
+$('picker').onchange=e=>{const v=e.target.value
+ if(v==='east'||v==='west'){
+  stopWalk()
+  const x=v==='east'?-21:153
+  dir=x>pos.x?1:-1
+  route=path(x,22);goal='corner';button()
+  if(route.length)face(x,1.54,22)
+ }else if(v)visit(+v);
+ e.target.value='';e.target.blur()}
 function zoom(delta){cam.fov=clamp(cam.fov+delta,32,89);cam.updateProjectionMatrix();dirty=true}
 let fullScale=1,renderScale=1,slowFrames=0,previousRender=0
 function resize(){
@@ -164,7 +179,7 @@ function point(e){
  if(house&&(!p||house.distance<pos.distanceTo(p))){fileAt(indexOf(house.object.userData.a));return}
  if(!p)return
  stopWalk()
- let x=clamp(p.x,-15.5,143.5),z=clamp(p.z,10,33.5)
+ let x=clamp(p.x,-24,156),z=clamp(p.z,3,41)
  if(!free(x,z))z=clamp(z,14.8,29.2)
  if(!free(x,z))z=22
  route=path(x,z)
@@ -266,12 +281,12 @@ for(const b of arrows){
 }
 function updateUI(){
  $('compass').firstElementChild.style.transform='rotate('+(PI-yaw)+'rad)'
- let xx=351-pos.x*2.35,yy=70-(pos.z-22)*2.2
+ let xx=clamp(351-pos.x*2.35,7,388),yy=70-(pos.z-22)*2.2
  $('here').setAttribute('cx',xx);$('here').setAttribute('cy',yy)
  $('heading').setAttribute('transform','translate('+xx+' '+yy+') rotate('+((yaw+PI)*180/PI)+')')
- const metres=(pos.x+16).toFixed(1)+' / 160 m'
+ const metres=pos.x< -16?'East turn':pos.x>144?'West turn':(pos.x+16).toFixed(1)+' / 160 m'
  $('meters').textContent=metres
- const label=goal==='walk'?'Walking '+(dir===1?'west':'east'):goal==='house'&&focus!==null?'To '+address(focus):goal?'Walking':feedback||'Tap an arrow or hold to walk'
+ const label=goal==='corner'?'Walking to the turn':goal==='walk'?'Walking '+(dir===1?'west':'east'):goal==='house'&&focus!==null?'To '+address(focus):goal?'Walking':feedback||'Tap an arrow or hold to walk'
  $('motion').textContent=label
  $('distance').textContent=metres
  $('track').style.width=clamp((pos.x+16)*.625,0,100)+'%'
@@ -303,6 +318,7 @@ function travelSpeed(previous,target,dt){
 function followPath(dt){
  while(route.length&&Math.hypot(route[0][0]-pos.x,route[0][1]-pos.z)<.001)route.shift()
  if(!route.length){
+  if(goal==='corner')look=[pos.x<0?.88:-.88,-.16]
   if(focus!==null)aimAt(focus)
   if(tour)dir=-dir;else if(pos.x>140)dir=-1;else if(pos.x< -12)dir=1
   goal=null;focus=null;tour=false;velocity=0;button()
@@ -357,6 +373,11 @@ async function boot(){
   if(Math.abs(Math.sin(yaw))>.5)dir=Math.sin(yaw)>0?1:-1
   // Looking along S Street from a shared link should clear the row of curbside lamps.
   if(i>=4&&Math.abs(Math.sin(yaw))>.87)pos.z=22
+ }
+ if(['east','west'].includes(entry.get('corner'))){
+  const east=entry.get('corner')==='east'
+  pos.set(east?-21:153,1.58,22);yaw=east?.88:-.88;pitch=-.16
+  dir=east?1:-1
  }
  if(pos.x>120)dir=-1
  pos.y=ground(pos.x,pos.z)+1.67

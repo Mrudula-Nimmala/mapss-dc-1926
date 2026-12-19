@@ -74,7 +74,7 @@ function detailGround(){
  // and a worn crossing on each approach to a house.
  const grassPts=[],tones=[]
  for(let i=0;i<13500;i++){
-  const side=i%2?1:-1,x=-19+random()*175,z=22+side*(5.1+random()*1.38)
+  const side=i%2?1:-1,x=-12.65+random()*157.3,z=22+side*(5.1+random()*1.38)
   if(trees.some(([a,b])=>Math.hypot(a-x,b-z)<.51)||active.some(([,a,b])=>side*(b-22)>0&&Math.abs(a-x)<1.16))continue
   const height=.023+random()**3*.092
   const hue=new T.Color([0x998049,0x665329,0xa08b53,0x736539,0xb19968][Math.floor(random()*5)])
@@ -90,7 +90,7 @@ function detailGround(){
  tufts.computeVertexNormals()
  object(tufts,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),0,0,0,false)
  for(let s of [-1,1]){
-  for(let x=-23;x<162;x+=2){
+  for(let x=-12;x<145;x+=2){
    smudge(x,-.085,22+4.79*s,4.1,.55)
    smudge(x,.021,22+9.51*s,4.6,.83)
   }
@@ -101,7 +101,7 @@ function detailGround(){
  // Small clusters of individual fallen leaves sit in the gutter and beyond the curb.
  let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,9800)
  for(let i=0;i<leaves.count;i++){
-  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?5.12+1.25*random():4.75-2.75*rnd**6
+  let s=i%2?1:-1,rnd=random(),x=-12.65+157.3*random(),verge=i%5<2,dz=verge?5.12+1.25*random():4.75-2.75*rnd**6
   d.position.set(x,(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.031+random()*.035,.022+random()*.021,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
   leaves.setColorAt(i,new T.Color([0xcc813d,0xba7640,0xac6b3a,0xe6a266,0x815532,0x714128][Math.floor(random()*6)]))
  }
