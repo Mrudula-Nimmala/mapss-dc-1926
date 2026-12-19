@@ -7,7 +7,7 @@ const records=evidence,indexOf=id=>views.findIndex(v=>v[0]===id)
 const nameOf=id=>views[indexOf(id)][2]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let current=4,keys={},stop=0,view,frame,previous,pan=0,tilt=0,zoom=1,span,ppd
-let busy=false,sequence=0,fade=0,from=0,turn=0,turnStart=0,turnEnd=0
+let pending=null,sequence=0,fade=0,from=0,turn=0,turnStart=0,turnEnd=0
 let timer,playing=false,direction=1,noticeTimer,raf,previousTick=0
 const pointers=new Map()
 let drag,pinch,hitboxes=[]
@@ -114,7 +114,7 @@ function render(){
  $('needle').style.transform='rotate('+(180-pan)+'deg)'
  // Carry the selected bearing into the single-camera 3D walk.
  const elevation=Math.atan((horizon-408-tilt)*Math.PI/half)*180/Math.PI
- $('free').href='walk.html?bearing='+loopAngle(pan).toFixed(2)+'&elevation='+elevation.toFixed(2)+'#'+view.address
+ $('free').href='walk.html?v=street5&bearing='+loopAngle(pan).toFixed(2)+'&elevation='+elevation.toFixed(2)+'#'+view.address
 }
 function request(){if(!raf)raf=requestAnimationFrame(tick)}
 function tick(t){
@@ -123,7 +123,7 @@ function tick(t){
  if(previous){
   const k=limit((t-turnStart)/570,0,1)
   fade=k*k*(3-2*k)
-  if(k>=1){previous=null;busy=false}
+  if(k>=1)previous=null
  }
  if(turn){
   const k=limit((t-turnStart)/turn,0,1)
@@ -141,13 +141,15 @@ function tell(s,ms=2000){
 }
 function focusDirection(angle){
  if(!view)return
- previous=null;busy=false;from=pan;turnStart=performance.now()
+ previous=null;from=pan;turnStart=performance.now()
  turnEnd=pan+loopAngle(angle-pan);tilt=0
  turn=reduced.matches?1:560;request()
 }
 function syncButtons(){
- $('prev').disabled=stop===0
- $('next').disabled=stop===route360.length-1
+ const target=pending??stop
+ $('prev').disabled=target===0
+ $('next').disabled=target===route360.length-1
+ $('auto').setAttribute('aria-pressed',String(playing))
  $('play').textContent=playing?'Ⅱ':'▶'
  $('startTour').textContent=playing?'Pause tour':direction>0?'Walk west':'Walk east'
 }
@@ -159,7 +161,7 @@ function showStop(){
  $('house').setAttribute('aria-label',a+' · '+nameOf(a)+' · House file')
  $('fileLabel').textContent=a==='2300'?'House file & entry ↗':'House file ↗'
  $('count').textContent='0'+(stop+1)+' / 08'
- $('free').href='walk.html#'+a
+ $('free').href='walk.html?v=street5#'+a
  document.title=a+' S Street NW · 360° | MAPSS'
  if(location.hash!=='#'+a)history.replaceState(null,'','#'+a)
  for(const [i,b] of Array.from($('dots').children).entries()){
@@ -188,7 +190,8 @@ function showStop(){
 }
 async function go(i,along=false){
  const token=++sequence,target=survey(i)
- busy=true
+ pending=i
+ syncButtons()
  if(frame)tell('Moving to '+target.address+'…',0)
  try{
   const imgs=await Promise.all(target.sides.map(fetchPlate))
@@ -201,9 +204,10 @@ async function go(i,along=false){
   turn=0;from=pan
   // On wide displays show the Hoover portico and the road to the west together.
   const arrival = token===1 && !location.hash && innerWidth/innerHeight>1.2
-  pan=along?directionOfMove*90:arrival?46:target.front
-  zoom=1;tilt=along?47:0;fade=previous?0:1
-  turnStart=performance.now();busy=!!previous
+  const atEnd=stop===0||stop===route360.length-1
+  pan=along&&!atEnd?directionOfMove*90:arrival?46:target.front
+  zoom=1;tilt=along&&!atEnd?47:0;fade=previous?0:1
+  turnStart=performance.now();pending=null
   showStop();tell('');$('loading').hidden=true;render();request()
   const wanted=new Set(target.sides)
   for(const j of [i-1,i+1])if(route360[j])for(const a of route360[j].slice(1))wanted.add(a)
@@ -215,29 +219,42 @@ async function go(i,along=false){
   }
  }catch(e){
   if(token!==sequence)return
-  busy=false;stopWalk();console.error(e)
+  pending=null;stopWalk();console.error(e)
   if(frame)tell('View unavailable. Try again or use Free walk.',4000)
   else $('message').textContent='Unable to open this view. Reload or choose a link below.'
  }
 }
 let directionOfMove=1
 function move(sign,along=false,heading=sign){
+ const base=pending??stop,i=closest(base,sign)
+ if(i===base){tell('End of the block · Turn around to return');return}
  stopWalk()
- const i=closest(stop,sign)
- if(i===stop){tell('End of the block · Turn around to return');return}
  direction=sign;directionOfMove=heading
+ // Advance from the requested stop while its images load. The sequence
+ // check in go() prevents a slower download from undoing the later click.
+ if(i===stop){syncButtons();return}
  go(i,along)
+}
+function advanceTour(){
+ directionOfMove=direction
+ go(closest(stop,direction),true)
 }
 function schedule(){
  clearTimeout(timer)
- timer=setTimeout(()=>{if(playing&&!document.hidden&&!info.open)go(closest(stop,direction))},4400)
+ timer=setTimeout(()=>{if(playing&&!document.hidden&&!info.open)advanceTour()},2800)
 }
-function stopWalk(){clearTimeout(timer);playing=false;syncButtons()}
+function stopWalk(){
+ clearTimeout(timer);playing=false
+ if(pending!==null&&frame){sequence++;pending=null;tell('')}
+ syncButtons()
+}
 function tour(){
  if(playing)return stopWalk()
- if(busy)return
+ if(!view)return
+ // A transition may still be drawing or downloading. Start now in the
+ // former case, and let the incoming view schedule the next in the latter.
  playing=true;syncButtons()
- go(closest(stop,direction))
+ if(pending===null)advanceTour()
 }
 function choose(i){
  stopWalk()
@@ -248,7 +265,7 @@ function choose(i){
 function closeFile(){info.close()}
 function visit(i,near=false){
  const id=views[i][0]
- if(near)location.href='walk.html?steps=1#'+id
+ if(near)location.href='walk.html?v=street5&steps=1#'+id
  else choose(station(id))
 }
 function dialog(title,html){
@@ -302,8 +319,12 @@ $('help').onclick=help
 $('prev').onclick=()=>move(-1)
 $('next').onclick=()=>move(1)
 $('auto').onclick=tour
-$('compass').onclick=()=>{stopWalk();focusDirection(pan+180)}
-$('center').onclick=()=>focusDirection(view.front)
+$('compass').onclick=()=>{
+ stopWalk()
+ if(stop!==0&&stop!==route360.length-1)direction*=-1
+ syncButtons();focusDirection(pan+180)
+}
+$('center').onclick=()=>{stopWalk();focusDirection(view.front)}
 $('plus').onclick=()=>zoomBy(1.22)
 $('minus').onclick=()=>zoomBy(1/1.22)
 $('clear').onclick=()=>document.body.classList.toggle('minimal')
