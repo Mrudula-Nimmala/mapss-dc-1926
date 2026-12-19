@@ -4,7 +4,8 @@ const paces=[{label:'Stroll',speed:1.48},{label:'Walk',speed:2.45},{label:'Brisk
 let pace=1
 function changePace(){
  pace=(pace+1)%paces.length
- $('pace').textContent=paces[pace].label+' · '+paces[pace].speed+' m/s'
+ $('pace').textContent='Speed · '+paces[pace].label
+ dirty=true
  $('pace').title='Change walking speed'
 }
 let address=i=>views[i][0],indexOf=a=>views.findIndex(v=>v[0]===a),lot=i=>active.find(l=>l[0]===address(i))
@@ -22,12 +23,16 @@ function toggleTags(){labels=!labels;$('labels').classList.toggle('on',!labels);
 function minimal(){document.body.classList.toggle('minimal');dirty=true}
 function closeFile(){$('info').close();dirty=true}
 function select(i){
- current=i;$('title').textContent=address(i)+' · '+views[i][2];$('gallery').href='studies/?view='+studyFor(address(i));$('toPanorama').href='./#'+address(i)
+ current=i
+ const sorted=active.slice().sort((a,b)=>a[1]-b[1])
+ $('previousHouse').disabled=address(i)===sorted[0][0]
+ $('nextHouse').disabled=address(i)===sorted.at(-1)[0]
+ $('title').textContent=address(i)+' · '+views[i][2];$('gallery').href='studies/?view='+studyFor(address(i));$('toPanorama').href='./#'+address(i)
  $('action').textContent=i===4?'Records & entry ↗':'House file ↗'
 }
 function fileAt(i){select(i);compare()}
 function help(){
- stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, hold the arrow buttons, or move with WASD. Choose a speed with the pace button. Shift speeds up keyboard walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west or east follows the street while you look around. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Ten AI panorama images supply the 3D fronts, gardens, road and horizon along this continuous block. Some windows are repeated on side walls. The panoramas are interpretations of the archival evidence. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
+ stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, tap an arrow to move 1.5 metres or hold it for continuous movement. WASD and the arrow keys also work. Choose a speed with the pace button. Shift speeds up keyboard walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west and Walk east follow the street while you look around. Press Stop walk to pause, or choose the opposite direction to reverse. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Ten AI panorama images supply the 3D fronts, gardens, road and horizon along this continuous block. Side walls and landscaping are approximations. The panoramas are interpretations of the archival evidence. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
  $('info').showModal()
 }
 const lamps=[-20,-8,15,39,62,88,108,131,154,177]
@@ -71,17 +76,32 @@ function path(x,z){
  return smooth
 }
 function button(){
- let b=$('drive');b.classList.toggle('running',!!goal);b.textContent=goal?'Stop walk':'Walk '+(dir===1?'west':'east')
+ for(const [id,sign,label] of [['drive',1,'Walk west'],['east',-1,'Walk east']]){
+  const b=$(id),running=!!goal&&dir===sign
+  b.classList.toggle('running',running)
+  b.classList.toggle('gold',dir===sign)
+  b.textContent=running?'Stop walk':label
+  b.setAttribute('aria-pressed',String(running))
+  b.disabled=!running&&(sign>0?pos.x>=143.99:pos.x<=-15.99)
+ }
 }
-function stopWalk(){velocity=0;route=[];goal=null;look=null;focus=null;tour=false;button();dirty=true}
+function stopWalk(){
+ resetInput();velocity=0;route=[];goal=null;look=null;focus=null;tour=false;button();dirty=true
+}
 function face(x,y,z){look=[Math.atan2(x-pos.x,pos.z-z),Math.atan2(y-pos.y,Math.hypot(x-pos.x,z-pos.z))]}
 function turnAround(){stopWalk();dir=-dir;look=[yaw+PI,.065];button()}
-function drive(){
- if(goal)return stopWalk()
- keys={}
- if(pos.x>142)dir=-1;if(pos.x< -14)dir=1
+function drive(sign=dir){
+ if(goal&&dir===sign)return stopWalk()
+ stopWalk()
+ dir=sign
+ if(pos.x>=143.99)dir=-1
+ if(pos.x<=-15.99)dir=1
  const x=dir===1?144:-16
- route=path(pos.x,22).concat([[x,22]])
+ // Join the clear centre lane diagonally and move down the street from the first frame.
+ const join=pos.x+dir*Math.min(Math.abs(x-pos.x),Math.abs(pos.z-22)*1.6)
+ route=Math.abs(pos.z-22)<.01?[]:path(join,22)
+ if(!route.length&&Math.abs(pos.z-22)>.01)route=path(pos.x,22)
+ route.push([x,22])
  tour=true;goal='walk';look=[dir*PI/2-.155,.101];button()
 }
 function vantage(i){
@@ -94,6 +114,8 @@ function vantage(i){
 function visit(i,near=false){
  keys={};stopWalk();select(i);if(!$('overview').hidden)toggleMap()
  let [a,X,Z]=lot(i),[x,z]=near?[X,Z<22?12:32]:vantage(i);route=path(x,z);goal='house';focus=i;button()
+ if(Math.abs(x-pos.x)>.5)dir=x>pos.x?1:-1
+ button()
  if(route.length){const [X,Z]=route.find(([x,z])=>Math.hypot(pos.x-x,pos.z-z)>3)||route[route.length-1];face(X,1.96,Z)}
 }
 function aimAt(i){
@@ -103,7 +125,7 @@ function aimAt(i){
 function step(d){
  const list=active.slice().sort((a,b)=>a[1]-b[1]).map(([a])=>indexOf(a))
  const j=list.indexOf(current)
- visit(list[(j+d+list.length)%list.length])
+ if(list[j+d]!==undefined)visit(list[j+d])
 }
 $('picker').onchange=e=>{if(e.target.value)visit(+e.target.value);e.target.value='';e.target.blur()}
 function zoom(delta){cam.fov=clamp(cam.fov+delta,32,89);cam.updateProjectionMatrix();dirty=true}
@@ -140,7 +162,9 @@ function point(e){
  let x=clamp(p.x,-15.5,143.5),z=clamp(p.z,10,33.5)
  if(!free(x,z))z=clamp(z,14.8,29.2)
  if(!free(x,z))z=22
- route=path(x,z);if(route.length){goal='click';button()}
+ route=path(x,z)
+ if(route.length){if(Math.abs(x-pos.x)>.5)dir=x>pos.x?1:-1;goal='click';button()}
+ else feedback='Choose a clear point on the road'
 }
 cv.onpointerdown=e=>{if(drag)return;cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,0]}
 cv.onpointermove=e=>{
@@ -152,38 +176,104 @@ cv.onpointermove=e=>{
 cv.onpointerup=e=>{if(drag&&drag[2]<5)point(e);drag=null}
 cv.onlostpointercapture=()=>drag=null
 cv.onwheel=e=>zoom(Math.sign(e.deltaY)*4)
+// A tap is measured in metres. Holding the same key simply continues walking.
+// Pointer and keyboard releases share one code path, including a click between frames.
+const strides={w:[1,0,'Forward'],s:[-1,0,'Back'],a:[0,-1,'Left'],d:[0,1,'Right']}
+const keyboard={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}
+const arrows=Array.from(document.querySelectorAll('[data-k]'))
+const tapLength=1.5
+let pulse=null,feedback='',blocked=false
+function resetInput(){
+ keys={};pulse=null;feedback='';blocked=false
+ for(const b of arrows)b.classList.remove('pressed')
+}
+function inputKey(k,source){
+ if(!ready||$('info').open)return
+ if(goal||look)stopWalk()
+ const old=pulse&&pulse.key===k?pulse.left:0
+ keys[k]=source
+ pulse={key:k,left:Math.min(tapLength*4,old+tapLength),down:performance.now()}
+ feedback='';blocked=false;dirty=true
+}
+function releaseKey(k,source,cancel=false){
+ if(keys[k]!==source)return
+ delete keys[k]
+ if(pulse?.key===k&&(cancel||performance.now()-pulse.down>260))pulse=null
+ if(!Object.keys(strides).some(key=>keys[key])&&!pulse)velocity=0
+ dirty=true
+}
+function walkInput(dt){
+ let f=+!!keys.w-!!keys.s,s=+!!keys.d-!!keys.a
+ if(!f&&!s&&pulse&&!keys[pulse.key])[f,s]=strides[pulse.key]
+ const len=Math.hypot(f,s)
+ for(const b of arrows)b.classList.toggle('pressed',!!(keys[b.dataset.k]||pulse?.key===b.dataset.k))
+ if(!len){if(!blocked&&feedback!=='Choose a clear point on the road'&&feedback){feedback='';dirty=true}return false}
+ const speed=keys.shift?5.5:paces[pace].speed
+ velocity=travelSpeed(Math.max(velocity,Math.min(speed,1.65)),speed,dt)
+ const held=Object.keys(strides).some(key=>keys[key])
+ const step=Math.min(velocity*dt,!held&&pulse?pulse.left:Infinity)/len
+ const ox=pos.x,oz=pos.z
+ const x=ox+step*(Math.sin(yaw)*f+Math.cos(yaw)*s)
+ const z=oz+step*(-Math.cos(yaw)*f+Math.sin(yaw)*s)
+ if(free(x,oz))pos.x=x
+ if(free(pos.x,z))pos.z=z
+ const distance=Math.hypot(pos.x-ox,pos.z-oz)
+ blocked=dt>0&&distance<step*.1
+ if(pulse){
+  pulse.left-=distance
+  if(blocked||pulse.left<.0001)pulse=null
+ }
+ feedback=blocked?'Path blocked · turn or step sideways':(f?(f>0?'Forward':'Back'):(s>0?'Right':'Left'))
+ dirty=true
+ return true
+}
 onkeydown=e=>{
- if($('info').open||e.target.tagName==='SELECT')return
- let k=e.key.toLowerCase()
- if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e'].includes(k)){
-  e.preventDefault();if(!e.repeat){if(goal||look)stopWalk();keys[k]=true}
+ if($('info').open||e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return
+ const key=e.key.toLowerCase(),k=keyboard[key]||key
+ if(strides[k]){
+  e.preventDefault()
+  if(!e.repeat)inputKey(k,key)
+ }else if(k==='q'||k==='e'){
+  e.preventDefault();if(!e.repeat){if(look||goal)stopWalk();keys[k]=true}
  }else if(k==='escape'){stopWalk();document.body.classList.remove('minimal')}
  else if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)drive()}
- else if(k==='i')fileAt(current)
- else if(k==='m')toggleMap()
- else if(k==='shift')keys[k]=true
+ else if(k==='i'&&!e.repeat)fileAt(current)
+ else if(k==='m'&&!e.repeat)toggleMap()
+ else if(k==='shift')keys.shift=true
 }
-onkeyup=e=>keys[e.key.toLowerCase()]=false
-onblur=()=>{keys={};drag=null}
-document.addEventListener("visibilitychange",()=>{last=performance.now();if(document.hidden){keys={};drag=null}})
-document.querySelectorAll('[data-k]').forEach(b=>{
+onkeyup=e=>{
+ const key=e.key.toLowerCase(),k=keyboard[key]||key
+ if(strides[k])releaseKey(k,key)
+ else delete keys[k]
+}
+onblur=()=>{resetInput();drag=null;dirty=true}
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){stopWalk();drag=null}})
+for(const b of arrows){
  const key=b.dataset.k
- let pressed,timer
- b.style.touchAction='none'
- b.onpointerdown=e=>{clearTimeout(timer);stopWalk();pressed=performance.now();b.setPointerCapture(e.pointerId);keys[key]=true}
- b.onlostpointercapture=()=>{
-  const left=235-(performance.now()-pressed)
-  if(left>0)timer=setTimeout(()=>keys[key]=false,left)
-  else keys[key]=false
+ b.onpointerdown=e=>{
+  if(e.button!==0)return
+  b.setPointerCapture(e.pointerId)
+  inputKey(key,e.pointerId)
  }
- b.onclick=e=>{if(!e.detail){clearTimeout(timer);stopWalk();keys[key]=true;timer=setTimeout(()=>keys[key]=false,235)}}
-})
+ b.onpointerup=e=>releaseKey(key,e.pointerId)
+ b.onpointercancel=b.onlostpointercapture=e=>releaseKey(key,e.pointerId,true)
+ b.onclick=e=>{if(!e.detail){inputKey(key,'activate');releaseKey(key,'activate')}}
+}
 function updateUI(){
  $('compass').firstElementChild.style.transform='rotate('+(PI-yaw)+'rad)'
  let xx=351-pos.x*2.35,yy=70-(pos.z-22)*2.2
  $('here').setAttribute('cx',xx);$('here').setAttribute('cy',yy)
  $('heading').setAttribute('transform','translate('+xx+' '+yy+') rotate('+((yaw+PI)*180/PI)+')')
- $('meters').textContent=Math.round(pos.x+16)+' / 160 m'
+ const metres=(pos.x+16).toFixed(1)+' / 160 m'
+ $('meters').textContent=metres
+ const label=goal==='walk'?'Walking '+(dir===1?'west':'east'):goal==='house'&&focus!==null?'To '+address(focus):goal?'Walking':feedback||'Tap an arrow or hold to walk'
+ $('motion').textContent=label
+ $('distance').textContent=metres
+ $('track').style.width=clamp((pos.x+16)*.625,0,100)+'%'
+ if(!goal&&pos.x>=143.99)dir=-1
+ if(!goal&&pos.x<=-15.99)dir=1
+ const west=$('drive'),east=$('east')
+ if(west.disabled!==(!goal&&pos.x>=143.99)||east.disabled!==(!goal&&pos.x<=-15.99))button()
  let taken=[],near=Infinity,nearest=current
  active.forEach(([a,x,z,w,b,h],i)=>{
   let el=pins[i],d=z<22?1:-1,v=V(x,3.72,z+d*1.92),dist=v.distanceTo(pos)
@@ -192,7 +282,7 @@ function updateUI(){
   const across=Math.abs(wrap(Math.atan2(x-pos.x,pos.z-(z+d*1.92))-yaw))
   const score=dist+across*12+(v.z>1||v.z<0?50:0)-(address(current)===a?2:0)
   if(score<near){near=score;nearest=indexOf(a)}
-  el.hidden=!labels||dist>72||v.z>1||v.z<0||X<31||X>innerWidth-51||Y<(innerWidth<760?144:110)||Y>innerHeight-108||taken.some(([a,b])=>Math.abs(X-a)<61&&Math.abs(Y-b)<37)
+  el.hidden=!labels||dist>72||v.z>1||v.z<0||X<31||X>innerWidth-51||Y<(innerWidth<760?144:110)||Y>innerHeight-(innerWidth<=820?182:124)||taken.some(([a,b])=>Math.abs(X-a)<61&&Math.abs(Y-b)<37)
   if(!el.hidden){el.style.left=X+'px';el.style.top=Y+'px';taken.push([X,Y])}
  })
  if(focus===null&&nearest!==current)select(nearest)
@@ -228,19 +318,13 @@ function frame(t){
  const dt=clamp((t-last)*.001,0,.05)
  last=t
  if(!ready||$('info').open||document.hidden)return
- const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)
  const turn=(keys.e||0)-(keys.q||0)
  if(turn){yaw+=turn*dt*1.4;dirty=true}
- if(f||s){
-  velocity=travelSpeed(velocity,keys.shift?5.5:paces[pace].speed,dt)
-  const step=dt*velocity/Math.hypot(f,s),x=pos.x+step*(Math.sin(yaw)*f+Math.cos(yaw)*s),z=pos.z+step*(-Math.cos(yaw)*f+Math.sin(yaw)*s)
-  if(free(x,pos.z))pos.x=x
-  if(free(pos.x,z))pos.z=z
-  dirty=true
- }else if(goal){
-  followPath(dt)
-  dirty=true
- }else velocity=0
+ const manual=walkInput(dt)
+ if(!manual){
+  if(goal){followPath(dt);dirty=true}
+  else velocity=0
+ }
  if(look){
   const diff=wrap(look[0]-yaw)
   yaw+=smoothAngle(diff,dt);pitch+=smoothAngle(look[1]-pitch,dt)
@@ -248,7 +332,7 @@ function frame(t){
   dirty=true
  }
  if(!dirty&&(renderScale===fullScale||drag))return
- adaptResolution(t,!!(goal||look||f||s||turn||drag))
+ adaptResolution(t,!!(goal||look||manual||turn||drag))
  dirty=false
  const eye=ground(pos.x,pos.z)+1.67
  pos.y+=(eye-pos.y)*(1-Math.exp(-dt*14))
@@ -266,6 +350,8 @@ async function boot(){
   yaw=wrap(+entry.get('bearing')*PI/180)
   pitch=clamp((+entry.get('elevation')||0)*PI/180,-.92,.92)
   if(Math.abs(Math.sin(yaw))>.5)dir=Math.sin(yaw)>0?1:-1
+  // Looking along S Street from a shared link should clear the row of curbside lamps.
+  if(i>=4&&Math.abs(Math.sin(yaw))>.87)pos.z=22
  }
  if(pos.x>120)dir=-1
  pos.y=ground(pos.x,pos.z)+1.67

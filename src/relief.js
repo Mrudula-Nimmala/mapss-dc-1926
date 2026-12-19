@@ -61,6 +61,7 @@ const windowRows={
  '2346':[[352,399,27],[422,485,27]]
 }
 function streetscape(plates,paving,brick){
+ const gardenSide=masonry(plates["south-garden"])
  const stone=masonry(paving,true),red=masonry(brick,true)
  function slab(batch,x,y,z,w,h,d,shade=1){
   const L=x-w/2,R=x+w/2,B=z-d/2,F=z+d/2,H=y+h
@@ -92,9 +93,19 @@ function streetscape(plates,paving,brick){
   if(addr==='2320'){
    q(p(686,498,.012),p(779,498,.012),p(779,589,.012),p(686,589,.012),[1000,498,1093,589],.86)
   }
-  // Fixed photographic returns repeat a window bay on each side of the lot.
+  // Use the garden view for the two facing end walls. Retain the angled
+  // roofline of each crop and avoid wrapping front doors around corners.
   const count=Math.max(3,Math.round(depth/4.6))
   for(const side of [l,r]){
+   if(addr==='2340'&&side===r||addr==='2346'&&side===l){
+    const uv=addr==='2340'?[481,267,601,329,601,460,481,460]:[1303,306,1242,328,1242,443,1303,444]
+    gardenSide.quad(p(side,e),p(side,e,-depth),p(side,b,-depth),p(side,b),uv,[.96,.79,.54,.7])
+    const ink=side===l?-3:3
+    for(const [top,size] of [[e,6],[e+12,3],[b-25,5]]){
+     q(p(side+ink,top),p(side+ink,top,-depth),p(side+ink,top+size,-depth),p(side+ink,top+size),[a,e,c,e+size],.76)
+    }
+    continue
+   }
    for(let i=0;i<count;i++){
     const k=-depth*i/count,K=-depth*(i+1)/count,m=side===l?.56:.78
     q(p(side,e,k),p(side,e,K),p(side,b,K),p(side,b,k),[a,e,c,b],[m,m,m*.74,m*.74])
@@ -176,6 +187,18 @@ function streetscape(plates,paving,brick){
    slab(stone,x+side*1.79,.74,22-d*9.68,.475,.09,.49)
   }
  }
+ const wall=gardenSide.finish().material
+ // Add fine joints on top of the lower-resolution oblique photo. Project
+ // onto the wall in metres so the brick courses stay level at any distance.
+ wall.onBeforeCompile=shader=>{
+  shader.uniforms.brickDetail={value:brick}
+  shader.vertexShader='varying vec2 courses;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n courses=position.zy;')
+  shader.fragmentShader='varying vec2 courses; uniform sampler2D brickDetail;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec3 detail=texture2D(brickDetail,courses*vec2(.38,.4)).rgb;
+   float mortar=dot(detail,vec3(.38,.5,.12));
+   diffuseColor.rgb*=clamp(.56+2.1*mortar,.62,1.35);
+  `)
+ }
  gardens(plates,slab,stone,red)
  stone.finish();red.finish()
 }
@@ -194,16 +217,22 @@ function gardens(plates,slab,stone,red){
    if(a===91.57){
     for(let i=0;i<6;i++){
      const X=a+i*L/5
-     slab(stone,X,0,z,.52,1.56,.56)
-     slab(stone,X,1.56,z,.62,.14,.64)
+     for(let j=0;j<5;j++)slab(stone,X,j*.272,z,.495,.267,.51,.86+j*.048)
+     slab(stone,X,0,z,.56,.19,.59,.7)
+     slab(stone,X,1.353,z,.58,.069,.59,.74)
+     slab(stone,X,1.422,z,.65,.081,.66)
+     slab(stone,X,1.5,z,.39,.116,.41)
+     object(new T.SphereGeometry(.177,16,12),new T.MeshLambertMaterial({color:0xcbbaa5}),X,1.76,z)
     }
     // Open pickets let the Wilson garden remain visible while passing the lot.
-    const rail=new T.MeshLambertMaterial({color:0x322d25})
+    const rail=new T.MeshPhongMaterial({color:0x312d27,specular:0x786451,shininess:26})
     const total=Math.ceil(L/.182)
     const bars=new T.InstancedMesh(new T.BoxGeometry(.032,1.27,.032),rail,total)
     const transform=new T.Matrix4()
     for(let k=0;k<total;k++)bars.setMatrixAt(k,transform.makeTranslation(a+k*L/total,.688,z))
-    bars.castShadow=true;scene.add(bars)
+    const finials=new T.InstancedMesh(new T.OctahedronGeometry(.044),rail,total)
+    for(let k=0;k<total;k++)finials.setMatrixAt(k,transform.makeScale(1,2.1,1).setPosition(a+k*L/total,1.345,z))
+    bars.castShadow=bars.receiveShadow=true;scene.add(bars,finials)
     for(const y of [.17,1.06,1.20])object(new T.BoxGeometry(L,.038,.045),rail,(a+b)/2,y,z)
     slab(stone,(a+b)/2,-.1,z,L,.245,.245)
     continue
@@ -231,13 +260,16 @@ function gardens(plates,slab,stone,red){
    garden(grove,a,a+65,22+side*37,15.5,i%2?[1204,240,618,519]:[618,240,1204,519])
   }
  }
+ // A nearer treeline inside the boundary leaves the lawn, ironwork and
+ // small trees at independent depths for lateral views from the pavement.
+ garden(grove,89,119,-4.7,13.7,[612,170,1210,495])
  const fringe=grove.finish()
  fringe.castShadow=false
  const m=fringe.material
  m.transparent=true;m.depthWrite=false;m.forceSinglePass=true
  m.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   diffuseColor.a *= (1.-smoothstep(.51,.72,vMapUv.y))*(1.-smoothstep(.04,.22,diffuseColor.b-diffuseColor.r));`)
+   diffuseColor.a *= (1.-smoothstep(.755,.807,vMapUv.y))*(1.-smoothstep(.045,.235,diffuseColor.b-diffuseColor.r));`)
  }
  fringe.renderOrder=-1
 }

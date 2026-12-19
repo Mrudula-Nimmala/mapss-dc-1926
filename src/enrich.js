@@ -34,7 +34,7 @@ function atmosphere(far,plates){
 }
 function detailGround(){
  // Slender ribs, finial and bronze bands around the original lamp globes.
- const bronze=new T.MeshPhongMaterial({color:0x483828,shininess:26})
+ const bronze=new T.MeshPhongMaterial({color:0x6d5a42,shininess:26})
  const parts=[],anchor=new T.Object3D()
  function trim(x,y,z,radius,length,tilt=0,rotation=0){
   anchor.position.set(x,y,z);anchor.scale.set(radius,length,radius)
@@ -77,13 +77,34 @@ function detailGround(){
  let shade=new T.InstancedMesh(new T.PlaneGeometry(),dark,matrices.length)
  matrices.forEach((t,i)=>shade.setMatrixAt(i,t));scene.add(shade)
  // Small clusters of individual fallen leaves sit in the gutter and beyond the curb.
- let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,5800)
+ let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,9800)
  for(let i=0;i<leaves.count;i++){
-  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?7.6+1.02*random():4.7-2.32*rnd**4
-  d.position.set(x,(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.023+random()*.03,.019+random()*.016,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
+  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?7.6+1.02*random():4.75-2.75*rnd**6
+  d.position.set(x,(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.031+random()*.035,.022+random()*.021,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
   leaves.setColorAt(i,new T.Color([0xcc813d,0xba7640,0xac6b3a,0xe6a266,0x815532,0x714128][Math.floor(random()*6)]))
  }
  leaves.receiveShadow=true;scene.add(leaves)
+}
+// Irregular branches from the existing panoramas between the modelled limbs.
+// A blue-sky matte preserves fine twigs. Nothing rotates to face the camera.
+function crowns(sprays,plates){
+ // Attach a photographed cluster of fine branches to scattered tips.
+ // Only use upper twigs, otherwise sections of trunk appear in midair.
+ const mat=new T.MeshBasicMaterial({map:sample(plates['2339'],1254,171,224,132),side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true})
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec2 edge=vMapUv*2.-1.;
+   float fade=1.-smoothstep(.63,1.,length(edge));
+   vec3 photo=diffuseColor.rgb;
+   float twig=1.-smoothstep(.052,.267,photo.b-photo.r);
+   diffuseColor.a*=fade*twig*.51;
+   if(diffuseColor.a<.04)discard;
+   diffuseColor.rgb=mix(vec3(.055,.031,.019),min(photo,vec3(.16,.097,.056)),twig*twig);
+  `)
+ }
+ const mesh=new T.InstancedMesh(new T.PlaneGeometry(1.38,1),mat,Math.floor(sprays.length/9))
+ for(let i=0;i<mesh.count;i++)mesh.setMatrixAt(i,sprays[9*i])
+ scene.add(mesh)
 }
 function boughTexture(){
  let c=document.createElement('canvas');c.width=c.height=384
@@ -91,9 +112,9 @@ function boughTexture(){
  function sprig(x,y,a,L,n){
   let u=x+Math.sin(a)*L,v=y-Math.cos(a)*L
   b.beginPath();b.moveTo(x,y);b.quadraticCurveTo((x+u)/2+L*(random()-.5)*.26,(y+v)/2+L*(random()-.5)*.26,u,v)
-  b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.6+(.047*n*n);b.stroke()
-  if(n===1&&random()<.085){
-   b.fillStyle=random()<.65?'#92491e':'#ab6b29';b.beginPath();b.ellipse(u,v,1.8,3.1,a,0,2*Math.PI);b.fill()
+  b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.73+(.058*n*n);b.stroke()
+  if(n===1&&random()<.19){
+   b.fillStyle=random()<.65?'#92491e':'#ab6b29';b.beginPath();b.ellipse(u,v,2.1,3.8,a,0,2*Math.PI);b.fill()
   }
   if(n<=0)return
   sprig(u,v,a+(random()-.5)*.55,L*(.64+random()*.21),n-1)
