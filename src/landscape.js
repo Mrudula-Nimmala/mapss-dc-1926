@@ -63,8 +63,11 @@ function pavement(mat,road,plates){
     }`).join('')}
     diffuseColor.rgb*=1.-shade;
     `:`
-    vec2 grid=ground*vec2(.707,1.02);
-    grid.x+=mod(floor(grid.y),2.)*.25;
+    vec2 grid=vec2((ground.x+.42*sign(ground.y))/1.55,(verge-6.56)/1.4);
+    float grain=texture2D(gutterPhoto,vec2(.32,.08)+fract(ground*.31)*vec2(.28,.10)).r;
+    grid+=.009*(grain-.15);
+    diffuseColor.rgb*=.63+.37*smoothstep(.01,.18,abs(verge-6.56)+grain*.11);
+    grid.x+=.002*sin(ground.y*4.);
     vec2 cell=fract(grid);
     vec2 seam=min(cell,1.-cell)/max(fwidth(grid),vec2(.003));
     float joint=smoothstep(0.,1.25,min(seam.x,seam.y));
@@ -95,6 +98,10 @@ function world(atlas,bark,far,plates){
    }
    I=new Uint32Array(I)
   }
+  // Shift the grass strip and its side faces from the back of the walk to the curb.
+  if(c==='787d4f')for(let i=2;i<verts.length;i+=3){
+   if(Math.abs(verts[i])<9)verts[i]-=Math.sign(verts[i])*2.24
+  }
   const m=c==='696660'?asphalt:c==='787d4f'?grass:c==='b4a995'||c==='c6bfb0'?paving:null
   const tint=m===asphalt?0xc1bdd1:m===paving?(c==='b4a995'?0xcfbfb1:0xe1dace):m===grass?0xb8bbab:'#'+c
   if(c==='28302f'){
@@ -111,6 +118,30 @@ function world(atlas,bark,far,plates){
   }
   const mat=c==='28302f'?new T.MeshPhongMaterial({color:0x323131,specular:0x98887c,shininess:24}):
    c==='f4deb0'?new T.MeshPhongMaterial({color:0xfff0ce,emissive:0x443526,specular:0xffffee,shininess:42}):lit(m,tint)
+  if(c==='c6bfb0'||m===grass){
+   const curb=c==='c6bfb0'
+   mat.customProgramCacheKey=()=>curb?'stone-setts':'tree-soil'
+   mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vergePos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvergePos=position;')
+    shader.uniforms.aggregate={value:asphalt}
+    shader.fragmentShader='varying vec3 vergePos; uniform sampler2D aggregate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     vec2 p=vec2(vergePos.x,abs(vergePos.z)+vergePos.y);
+     float grit=texture2D(aggregate,p*.68).r;
+     float mottling=texture2D(aggregate,p*.16).r;
+     `+(curb?`
+      float along=p.x*.69+.08*sin(p.x*1.39)+grit*.012;
+      float joint=abs(fract(along+.5)-.5);
+      float age=fract(sin(floor(along+.5)*31.61)*1933.);
+      diffuseColor.rgb*=.77+.32*age+.51*grit;
+      diffuseColor.rgb*=mix(.36,1.,smoothstep(.001,.006+fwidth(along),joint));
+      diffuseColor.rgb*=smoothstep(-.14,.042,vergePos.y)*.53+.47;
+     `:`
+      float shoulder=smoothstep(.46,.76,abs(p.y-5.79)+.14*grit);
+      vec3 earth=vec3(.135,.081,.04)*(.51+2.4*grit);
+      diffuseColor.rgb=mix(diffuseColor.rgb,earth,clamp(.18+.74*shoulder+.23*sin(p.x*2.+p.y*6.),0.,1.))*(.61+2.2*mottling);
+     `))
+   }
+  }
   if(m===asphalt||c==='b4a995')pavement(mat,m===asphalt,plates)
   const uv=[],scale=m===asphalt?3.86:m===grass?240:2
   for(let i=0;i<verts.length;i+=3){
@@ -135,7 +166,7 @@ function foliage(rind,leaves,plates){
    let next=p.clone().lerp(q,k).addScaledVector(bend,4*k*(1-k))
    stick(prev,next,radius*(1.12-.51*k));prev=next
   }
-  if(n===0||n===1&&random()>.57){
+  if(n===0){
    let u=vec.clone().normalize(),length=vec.length()*(1.45+random()*.74)
    dummy.position.copy(p).addScaledVector(u,length*.5);dummy.scale.set(length*1.2,length,1)
    dummy.quaternion.setFromUnitVectors(V(0,1,0),u);dummy.rotateY(random()*PI);dummy.updateMatrix();sprays.push(dummy.matrix.clone())
@@ -148,27 +179,39 @@ function foliage(rind,leaves,plates){
    u.setLength(L*(.58+random()*.26));fork(q,u,radius*.555,n-1)
   }
  }
+ // Vary the taper and root flare along one continuous trunk.
+ function bole(base,p,R,phase){
+  const g=new T.CylinderGeometry(1,1,1,20,20,true),v=g.attributes.position
+  for(let i=0;i<v.count;i++){
+   const t=v.getY(i)+.5,x=v.getX(i),z=v.getZ(i),a=Math.atan2(z,x)
+   const c=base.clone().lerp(p,t)
+   const flute=.5+.5*Math.cos(5*a+phase+t*3)
+   const radius=R*(1.03-.36*t+.065*Math.sin(3*a+t*8)+(.53+1.42*flute**3)*Math.exp(-t*16))
+   v.setXYZ(i,c.x+x*radius+R*.39*Math.sin(phase+t*5)*Math.sin(PI*t),c.y,c.z+z*radius)
+  }
+  g.computeVertexNormals()
+  object(g,trunkMaterial)
+ }
+ const trunkMaterial=lit(rind,0xa5998c)
+ rind.repeat.set(3,1.4)
  const planting=[...trees,[94,6],[110,3],[113,8],[97,1],[102,-1],[30,39],[40,40],[59,37],[82,40],[129,42]]
  for(let i=0;i<planting.length;i++){
   const small=i>=trees.length,scale=small?.46+random()*.27:.86+random()*.32
-  let [x,z]=planting[i],h=(3.45+random()*2.1)*scale,R=(.192+random()*.129)*scale
+  let [x,z]=planting[i],h=(3.45+random()*2.1)*scale,R=(.102+random()*.182)*scale
   let base=V(x,-.07,z),p=V(x+random()*.43-.2,h,z+random()*.26-.13)
-  const knee=base.clone().lerp(p,.40).add(V(.09*(random()-.5),0,.13*(random()-.5)))
-  stick(base,knee,R*1.11);stick(knee,p,R*.93)
-  for(let j=0;j<7;j++){
-   const a=j*2.39+i
-   stick(V(x+Math.cos(a)*.276,-.015,z+Math.sin(a)*.27),V(x,.32+random()*.45,z),R*.48)
-  }
-  for(let j=0;j<7;j++){
-   let a=j*2.4+i*.7,k=1.69+random()*2.39
+  bole(base,p,R,i*1.73)
+  const branches=4+Math.floor(random()*4)
+  for(let j=0;j<branches;j++){
+   let a=j*2.4+i*.7,k=1.14+random()*2.55
    let u=V(Math.cos(a)*k,1.84+random()*2.71,Math.sin(a)*k).multiplyScalar(scale)
-   fork(base.clone().lerp(p,.72+random()*.275),u,R*(.34+.24*random()),3)
+   if(!j)u.set(.36*scale,3.6*scale,.53*scale)
+   fork(base.clone().lerp(p,j?.54+random()*.44:1),u,R*(j?.26+.26*random():.65),3)
   }
  }
  let mesh=new T.InstancedMesh(new T.CylinderGeometry(.87,1.05,1,8,1,true),lit(rind,0xaa9b8a),stems.length)
  stems.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
  crowns(sprays,plates)
- let spray=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:boughTexture(),transparent:true,alphaTest:.07,side:T.DoubleSide,depthWrite:false,opacity:.64,forceSinglePass:true}),sprays.length)
+ let spray=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:boughTexture(),transparent:true,alphaTest:.07,side:T.DoubleSide,depthWrite:false,opacity:.52,forceSinglePass:true}),sprays.length)
  sprays.forEach((m,i)=>spray.setMatrixAt(i,m));scene.add(spray)
  function shrub(x,z,size,h){
   dummy.position.set(x,h*.31,z);dummy.scale.set(size,h*.73,size*.96);dummy.rotation.set(.12*random(),random()*6,.09*random());dummy.updateMatrix()

@@ -33,9 +33,14 @@ function select(i){
 function fileAt(i){select(i);compare()}
 function help(){
  stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, tap an arrow to move 1.5 metres or hold it for continuous movement. WASD and the arrow keys also work. Choose a speed with the pace button. Shift speeds up keyboard walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west and Walk east follow the street while you look around. Press Stop walk to pause, or choose the opposite direction to reverse. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Ten AI panorama images supply the 3D fronts, gardens, road and horizon along this continuous block. Side walls and landscaping are approximations. The panoramas are interpretations of the archival evidence. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
+ $('record').insertAdjacentHTML('beforeend',`<h3>Reading the street</h3>
+ <p>The <a href="Hoover-Views/LOC-2016823691.jpg">Hoover corner photograph</a> (<a href="https://www.loc.gov/item/2016823691/">National Photo Company, 1920–21</a>) shows a narrow raised curb, a planted strip and a clear walk behind it. The model extends that arrangement along the block.</p>
+ <p>Two 1926 Washington views informed the tree silhouettes and shade. <a href="https://hdl.loc.gov/loc.pnp/stereo.1s06002">Keystone View Company</a> shows branching over a path by the Washington Monument. <a href="https://www.loc.gov/pictures/item/2016888117/">Harris &amp; Ewing</a> shows tree rows on Pennsylvania Avenue during a Klan march. Neither shows S Street. Tree sizes, winter branches, paving joints and wear are illustrative.</p>`)
  $('info').showModal()
 }
 const lamps=[-20,-8,15,39,62,88,108,131,154,177]
+// Place street trees on the curbside planting strip. Keep the surveyed x positions.
+for(const tree of trees)tree[1]=22+Math.sign(tree[1]-22)*5.79
 function free(x,z,pad=0){
  if(x< -16||x>144||z<9.38||z>34.02)return false
  if(Math.abs(z-22)>8.99-pad&&!active.some(([,X,Z])=>Math.abs(X-x)<1.36-pad&&(z-22)*(Z-22)>0))return false
