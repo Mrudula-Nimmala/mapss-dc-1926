@@ -66,11 +66,33 @@ function detailGround(){
   smudge(x,-.081,z,7,3.45);smudge(x,-.079,z,5.5,2.59)
   for(let dx of [-1.378,1.372])for(let dz of [-.762,.762])smudge(x+dx,-.075,z+dz,.96,.52)
  }
- for(let [x,z] of trees)smudge(x,.021,z,2.6,2.3)
+ for(let [x,z] of trees){
+  smudge(x,.021,z,1.95,1.34)
+  smudge(x,.023,z,1.17,1.05)
+ }
+ // Cluster dry blades in the planting strip. Leave bare earth beside roots
+ // and a worn crossing on each approach to a house.
+ const grassPts=[],tones=[]
+ for(let i=0;i<13500;i++){
+  const side=i%2?1:-1,x=-19+random()*175,z=22+side*(5.1+random()*1.38)
+  if(trees.some(([a,b])=>Math.hypot(a-x,b-z)<.51)||active.some(([,a,b])=>side*(b-22)>0&&Math.abs(a-x)<1.16))continue
+  const height=.023+random()**3*.092
+  const hue=new T.Color([0x998049,0x665329,0xa08b53,0x736539,0xb19968][Math.floor(random()*5)])
+  for(let j=0;j<5;j++){
+   const a=x+random()*.12,b=z+random()*.053,h=height*(.48+random()*.6)
+   grassPts.push(a,.014,b,a+.009,.014,b+.007,a+(random()-.5)*h,.015+h,b+(random()-.5)*h)
+   for(const k of [.42,.51,1.12])tones.push(hue.r*k,hue.g*k,hue.b*k)
+  }
+ }
+ const tufts=new T.BufferGeometry()
+ tufts.setAttribute('position',new T.Float32BufferAttribute(grassPts,3))
+ tufts.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+ tufts.computeVertexNormals()
+ object(tufts,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),0,0,0,false)
  for(let s of [-1,1]){
   for(let x=-23;x<162;x+=2){
-   smudge(x,-.085,22+4.79*s,5.2,.98)
-   smudge(x,.021,22+9.51*s,5.6,1.62)
+   smudge(x,-.085,22+4.79*s,4.1,.55)
+   smudge(x,.021,22+9.51*s,4.6,.83)
   }
   for(let x of lamps)smudge(x,.019,22+5.22*s,1.29,1.1)
  }
@@ -79,7 +101,7 @@ function detailGround(){
  // Small clusters of individual fallen leaves sit in the gutter and beyond the curb.
  let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,9800)
  for(let i=0;i<leaves.count;i++){
-  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?7.6+1.02*random():4.75-2.75*rnd**6
+  let s=i%2?1:-1,rnd=random(),x=-19+175*random(),verge=i%5<2,dz=verge?5.12+1.25*random():4.75-2.75*rnd**6
   d.position.set(x,(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.031+random()*.035,.022+random()*.021,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
   leaves.setColorAt(i,new T.Color([0xcc813d,0xba7640,0xac6b3a,0xe6a266,0x815532,0x714128][Math.floor(random()*6)]))
  }
@@ -112,8 +134,8 @@ function boughTexture(){
  function sprig(x,y,a,L,n){
   let u=x+Math.sin(a)*L,v=y-Math.cos(a)*L
   b.beginPath();b.moveTo(x,y);b.quadraticCurveTo((x+u)/2+L*(random()-.5)*.26,(y+v)/2+L*(random()-.5)*.26,u,v)
-  b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.73+(.058*n*n);b.stroke()
-  if(n===1&&random()<.19){
+  b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.52+(.042*n*n);b.stroke()
+  if(n===1&&random()<.06){
    b.fillStyle=random()<.65?'#92491e':'#ab6b29';b.beginPath();b.ellipse(u,v,2.1,3.8,a,0,2*Math.PI);b.fill()
   }
   if(n<=0)return
