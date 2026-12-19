@@ -21,13 +21,13 @@ const elevations={
 }
 // Batch the architecture by source. All sides, soffits and window returns
 // carry their own UVs. The camera can pass diagonally across every frontage.
-function masonry(map,litSurface=false){
+function masonry(map,litSurface=false,level=surfaceLift){
  const points=[],tex=[],light=[],ids=[]
  const W=map.image.width,H=map.image.height
  function quad(a,b,c,d,uv,shade=1){
   const n=points.length/3
   for(const [i,p] of [a,b,c,d].entries()){
-   points.push(...p)
+   points.push(p[0],p[1]+level(p[0],p[2]),p[2])
    const [u,v]=uv.length===8?[uv[i*2],uv[i*2+1]]:[uv[i===0||i===3?0:2],uv[i<2?1:3]]
    tex.push(u/W,1-v/H)
    const m=Array.isArray(shade)?shade[i]:shade
@@ -61,7 +61,8 @@ const windowRows={
  '2346':[[352,399,27],[422,485,27]]
 }
 function streetscape(plates,paving,brick){
- const gardenSide=masonry(plates["south-garden"])
+ let pad=0
+ const gardenSide=masonry(plates["south-garden"],false,()=>pad)
  const stone=masonry(paving,true),red=masonry(brick,true)
  function slab(batch,x,y,z,w,h,d,shade=1){
   const L=x-w/2,R=x+w/2,B=z-d/2,F=z+d/2,H=y+h
@@ -72,8 +73,12 @@ function streetscape(plates,paving,brick){
   batch.quad([L,H,B],[R,H,B],[R,H,F],[L,H,F],[0,0,w*s,d*s],shade)
  }
  for(const [addr,x,z,w,depth,h] of active){
+  // Keep each floor level and carry its foundation down to the sloping lawn.
+  pad=datum(x)+.08
+  const foundation=masonry(paving,true,()=>pad)
+  slab(foundation,x,-1.65,z-Math.sign(22-z)*depth/2,w-.014,1.65,depth-.014,.77)
   const cfg=elevations[addr],{span:[l,t,r,b],door:[dl,dt,dr,db],wing:[a,c],bay}=cfg
-  const d=z<22?1:-1,e=cfg.eave||t,front=masonry(plates[addr]),q=front.quad
+  const d=z<22?1:-1,e=cfg.eave||t,front=masonry(plates[addr],false,()=>pad),q=front.quad
   const X=u=>x+d*w*((u-l)/(r-l)-.5)
   const y=v=>v<e?h+(e-v)*(cfg.roof||.6)/Math.max(1,e-t):h*(b-v)/(b-e)
   const p=(u,v,k=0)=>[X(u),y(v),z+d*k]
@@ -162,7 +167,7 @@ function streetscape(plates,paving,brick){
   const width=Math.min(3.24,Math.max(2.45,Math.abs(X(dr)-X(dl))*.87))
   for(let i=0;i<stairs;i++){
    const length=run-(run-1.36)*i/stairs
-   slab(stone,x,i*rise/stairs,z+d*length/2,width,rise/stairs,length,.91)
+   slab(foundation,x,i*rise/stairs-(i?0:.26),z+d*length/2,width,rise/stairs+(i?0:.26),length,.91)
   }
   if(addr==='2300'||addr==='2301'){
    const u=(dl+dr)/2
@@ -176,9 +181,9 @@ function streetscape(plates,paving,brick){
    }
   }
   const hit=new T.Mesh(new T.BoxGeometry(w,h+roof+1,depth+bay),new T.MeshBasicMaterial())
-  hit.position.set(x,(h+roof+1)/2,z-d*(depth-bay)/2)
+  hit.position.set(x,pad+(h+roof+1)/2,z-d*(depth-bay)/2)
   hit.userData.a=addr;hit.updateMatrixWorld();hits.push(hit)
-  front.finish()
+  front.finish();foundation.finish()
   for(const side of [-1,1]){
    const L=w/2-1.74,xx=x+side*(1.74+L*.5)
    slab(red,xx,-.1,22-d*9.68,L,.53,.33)
@@ -222,18 +227,22 @@ function gardens(plates,slab,stone,red){
      slab(stone,X,1.353,z,.58,.069,.59,.74)
      slab(stone,X,1.422,z,.65,.081,.66)
      slab(stone,X,1.5,z,.39,.116,.41)
-     object(new T.SphereGeometry(.177,16,12),new T.MeshLambertMaterial({color:0xcbbaa5}),X,1.76,z)
+     object(new T.SphereGeometry(.177,16,12),new T.MeshLambertMaterial({color:0xcbbaa5}),X,1.76+surfaceLift(X,z),z)
     }
     // Open pickets let the Wilson garden remain visible while passing the lot.
     const rail=new T.MeshPhongMaterial({color:0x312d27,specular:0x786451,shininess:26})
     const total=Math.ceil(L/.182)
     const bars=new T.InstancedMesh(new T.BoxGeometry(.032,1.27,.032),rail,total)
     const transform=new T.Matrix4()
-    for(let k=0;k<total;k++)bars.setMatrixAt(k,transform.makeTranslation(a+k*L/total,.688,z))
+    for(let k=0;k<total;k++)bars.setMatrixAt(k,transform.makeTranslation(a+k*L/total,.688+surfaceLift(a+k*L/total,z),z))
     const finials=new T.InstancedMesh(new T.OctahedronGeometry(.044),rail,total)
-    for(let k=0;k<total;k++)finials.setMatrixAt(k,transform.makeScale(1,2.1,1).setPosition(a+k*L/total,1.345,z))
+    for(let k=0;k<total;k++)finials.setMatrixAt(k,transform.makeScale(1,2.1,1).setPosition(a+k*L/total,1.345+surfaceLift(a+k*L/total,z),z))
     bars.castShadow=bars.receiveShadow=true;scene.add(bars,finials)
-    for(const y of [.17,1.06,1.20])object(new T.BoxGeometry(L,.038,.045),rail,(a+b)/2,y,z)
+    for(const y of [.17,1.06,1.20]){
+     const geo=new T.BoxGeometry(L,.038,.045,24,1,1),v=geo.attributes.position
+     for(let j=0;j<v.count;j++)v.setY(j,v.getY(j)+surfaceLift((a+b)/2+v.getX(j),z))
+     object(geo,rail,(a+b)/2,y,z)
+    }
     slab(stone,(a+b)/2,-.1,z,L,.245,.245)
     continue
    }

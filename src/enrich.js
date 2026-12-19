@@ -37,7 +37,7 @@ function detailGround(){
  const bronze=new T.MeshPhongMaterial({color:0x6d5a42,shininess:26})
  const parts=[],anchor=new T.Object3D()
  function trim(x,y,z,radius,length,tilt=0,rotation=0){
-  anchor.position.set(x,y,z);anchor.scale.set(radius,length,radius)
+  anchor.position.set(x,y+surfaceLift(x,z),z);anchor.scale.set(radius,length,radius)
   anchor.rotation.set(0,rotation,tilt,'YXZ');anchor.updateMatrix();parts.push(anchor.matrix.clone())
  }
  for(const x of lamps)for(const s of [-1,1]){
@@ -60,7 +60,7 @@ function detailGround(){
  let dark=new T.MeshBasicMaterial({map:contact,transparent:true,opacity:.97,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
  let matrices=[],d=new T.Object3D()
  function smudge(x,y,z,w,h){
-  d.position.set(x,y,z);d.rotation.set(-PI/2,0,0);d.scale.set(w,h,1);d.updateMatrix();matrices.push(d.matrix.clone())
+  d.position.set(x,y+surfaceLift(x,z),z);d.quaternion.setFromUnitVectors(V(0,1,0),gradeNormal(x,z));d.rotateX(-PI/2);d.scale.set(w,h,1);d.updateMatrix();matrices.push(d.matrix.clone())
  }
  for(let [x,z] of vehicles){
   smudge(x,-.081,z,7,3.45);smudge(x,-.079,z,5.5,2.59)
@@ -80,7 +80,8 @@ function detailGround(){
   const hue=new T.Color([0x998049,0x665329,0xa08b53,0x736539,0xb19968][Math.floor(random()*5)])
   for(let j=0;j<5;j++){
    const a=x+random()*.12,b=z+random()*.053,h=height*(.48+random()*.6)
-   grassPts.push(a,.014,b,a+.009,.014,b+.007,a+(random()-.5)*h,.015+h,b+(random()-.5)*h)
+   const floor=surfaceLift(a,b)+.014
+   grassPts.push(a,floor,b,a+.009,floor,b+.007,a+(random()-.5)*h,floor+h,b+(random()-.5)*h)
    for(const k of [.42,.51,1.12])tones.push(hue.r*k,hue.g*k,hue.b*k)
   }
  }
@@ -102,7 +103,7 @@ function detailGround(){
  let leafMat=new T.MeshLambertMaterial({side:T.DoubleSide}),leaves=new T.InstancedMesh(new T.CircleGeometry(1,5),leafMat,9800)
  for(let i=0;i<leaves.count;i++){
   let s=i%2?1:-1,rnd=random(),x=-12.65+157.3*random(),verge=i%5<2,dz=verge?5.12+1.25*random():4.75-2.75*rnd**6
-  d.position.set(x,(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.031+random()*.035,.022+random()*.021,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
+  d.position.set(x,surfaceLift(x,22+dz*s)+(verge?.023:-.078)+random()*.01,22+dz*s);d.rotation.set(PI*.45+random()*.21,0,PI*random());d.scale.set(.031+random()*.035,.022+random()*.021,1);d.updateMatrix();leaves.setMatrixAt(i,d.matrix)
   leaves.setColorAt(i,new T.Color([0xcc813d,0xba7640,0xac6b3a,0xe6a266,0x815532,0x714128][Math.floor(random()*6)]))
  }
  leaves.receiveShadow=true;scene.add(leaves)

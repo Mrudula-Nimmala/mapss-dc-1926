@@ -50,8 +50,9 @@ function pavement(mat,road,plates){
     vec2 fineUV=fract((ground+vec2(.24*ground.y,.13*ground.x))/vec2(7.8,1.5));
     vec3 grit=texture2D(gutterPhoto,vec2(.35,.08)+fineUV*vec2(.34,.069)).rgb;
     float crossDist=min(abs(ground.x+21.),abs(ground.x-153.));
-    float edge=smoothstep(4.1,4.75,verge)*smoothstep(4.,8.35,crossDist);
-    if(verge>4.75)edge=smoothstep(3.1,3.7,crossDist)*smoothstep(6.,9.4,verge);
+    vec2 corner=vec2(8.35-crossDist,9.4-verge);
+    float toCurb=length(max(corner,vec2(0.)))+min(0.,max(corner.x,corner.y))-4.65;
+    float edge=1.-smoothstep(.0,.69,toCurb);
     diffuseColor.rgb=(diffuseColor.rgb*.73+painted*.12+grit*.08+fall*.12)*vec3(.91,.96,1.0);
     diffuseColor.rgb*=mix(vec3(.76,.82,.94),vec3(1.36,1.24,1.06),winterLight);
     diffuseColor.rgb*=1.-.39*edge;
@@ -84,9 +85,27 @@ function pavement(mat,road,plates){
     `))
  }
 }
+// Reuse the winter lawn sample at different angles to avoid rows of mirrored grass.
+function winterGrass(mat){
+ mat.customProgramCacheKey=()=>'winter-grass'
+ mat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 turfPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nturfPos=(modelMatrix*vec4(position,1.)).xz;')
+  shader.fragmentShader='varying vec2 turfPos;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 p=turfPos+.04*sin(turfPos.yx*7.2)+.08*sin(turfPos*3.1);
+   vec3 a=texture2D(map,mat2(.75,2.3,-.4,4.1)*p).rgb;
+   vec3 b=texture2D(map,mat2(-1.1,4.2,.86,1.8)*p).rgb;
+   float blend=.5+.25*sin(p.x*2.6+p.y*3.3)+.25*sin(p.y*5.3-p.x*.72);
+   float margin=abs(abs(turfPos.y-22.)-5.74);
+   diffuseColor.rgb*=mix(a,b,blend)*mix(vec3(.64,.59,.56),vec3(.9,1.,.84),blend);
+   diffuseColor.rgb*=1.-.35*smoothstep(.61,.8,margin)*(1.-smoothstep(.8,1.,margin));
+  `)
+ }
+}
 // Both junctions are illustrative. A common section sweeps around the four
 // corners of each crossing so the granite lip, gutter and footway stay joined.
-function sidewalks(paving,asphalt,plates){
+function sidewalks(paving,asphalt,plates,grass){
+ const stripSoil=masonry(grass,true)
  const slab=masonry(paving,true),stone=masonry(paving,true),channel=masonry(asphalt,true)
  function strip(point,len,straight=false){
   const count=Math.ceil(len/1.48),step=len/count
@@ -110,7 +129,13 @@ function sidewalks(paving,asphalt,plates){
      stone.quad(q(a,0,-.086),q(a+.013,0,-.086),q(a+.013,-.002,.065),q(a,-.002,.065),[0,0,5,44],.27)
      stone.quad(q(a,0,.065),q(a+.013,0,.065),q(a+.013,.219,.065),q(a,.219,.065),[0,0,5,52],.42)
     }
-    if(!straight||len<100){
+    if(straight&&len>100){
+     // Front gardens meet a continuous walk. Short spurs connect it to the curb.
+     band(stripSoil,.22,.018,1.765,.018,.92,165)
+     band(slab,1.765,.029,3.18,.029,1.02)
+     band(slab,3.18,.029,4.65,.029,1.02)
+     band(slab,4.65,.029,4.65,-.23,.61)
+    }else{
      band(slab,.22,.028,1.81,.028,.98)
      band(slab,1.81,.028,3.19,.028,1.04)
      band(slab,3.19,.028,4.65,.028,1.02)
@@ -128,98 +153,103 @@ function sidewalks(paving,asphalt,plates){
    strip((t,d,h)=>[x+k*(3.7+d),h,22+s*(9.4+t)],69)
   }
  }
+ for(const [,x,z] of active){
+  const side=Math.sign(z-22),near=22+side*4.98,far=22+side*6.52
+  const l=x-.8,r=x+.8
+  slab.quad([l,.036,near],[r,.036,near],[r,.036,far],[l,.036,far],[0,0,550,515],.93)
+  for(let j=0;j<4;j++){
+   const a=22+side*(9.36+j*1.2),b=a+side*1.2
+   slab.quad([x-1.55,.032,a],[x+1.55,.032,a],[x+1.55,.032,b],[x-1.55,.032,b],[0,0,940,360],.92)
+  }
+ }
+ winterGrass(stripSoil.finish().material)
  const walk=slab.finish()
  pavement(walk.material,false,plates)
  stone.finish();channel.finish()
- // Branch roads meet the original asphalt at its edge, with no overlapping faces.
- const cross=masonry(asphalt,true)
- for(const x of [-21,153])for(const s of [-1,1]){
-  const p=(d,z)=>[x+d,-.09,22+s*z]
-  cross.quad(p(-8.35,4.75),p(8.35,4.75),p(8.35,9.4),p(-8.35,9.4),[0,0,3300,920],.86)
-  cross.quad(p(-3.7,9.4),p(3.7,9.4),p(3.7,79),p(-3.7,79),[0,0,1470,13800],.86)
+ // Subdivide the carriageway for the longitudinal profile, crown and returns.
+ // Use a single metre-based UV frame across all three streets.
+ const road=masonry(asphalt,true)
+ function grid(x0,x1,z0,z1,n,m){
+  const p=(i,j)=>[x0+(x1-x0)*i/n,-.09,z0+(z1-z0)*j/m]
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+   const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1)
+   road.quad(a,b,c,d,[a[0]*200,a[2]*200,c[0]*200,c[2]*200])
+  }
  }
- pavement(cross.finish().material,true,plates)
+ grid(-112,242,17.25,26.75,708,20)
+ for(const x of [-21,153])for(const s of [-1,1]){
+  grid(x-8.35,x+8.35,22+s*4.75,22+s*9.4,36,10)
+  grid(x-3.7,x+3.7,22+s*9.4,22+s*78.4,16,69)
+ }
+ const surface=road.finish()
+ surface.material.color.setHex(0xb8b8bd)
+ pavement(surface.material,true,plates)
+ // Small crowned cast-iron access covers and recessed gutter grates.
+ const iron=new T.MeshPhongMaterial({color:0x463f36,shininess:14,specular:0x706251})
+ const recess=new T.MeshLambertMaterial({color:0x181716})
+ const hoop=new T.TorusGeometry(.335,.019,6,40)
+ const cover=new T.CylinderGeometry(.331,.331,.012,40)
+ const treads=[],d=new T.Object3D(),up=V(0,1,0)
+ function detail(x,z,w,h,l,angle=0){
+  d.position.set(x,surfaceLift(x,z)-.075,z)
+  d.quaternion.setFromUnitVectors(up,gradeNormal(x,z));d.rotateY(angle)
+  d.scale.set(w,h,l);d.updateMatrix();treads.push(d.matrix.clone())
+ }
+ for(const [x,z] of [[-4,21],[51,22.7],[110,21.5],[141,22.2]]){
+  const y=surfaceLift(x,z)-.082
+  for(const [geo,mat] of [[cover,recess],[hoop,iron]]){
+   const part=object(geo,mat,x,y,z,false)
+   part.quaternion.setFromUnitVectors(up,gradeNormal(x,z))
+   if(geo===hoop)part.rotateX(PI/2)
+  }
+  for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+   if(i*i+j*j<39)detail(x+i*.048,z+j*.048,.031,.007,.031,.785)
+  }
+ }
+ for(const s of [-1,1])for(const x of [-10,28,68,104,142]){
+  const z=22+4.53*s
+  const pit=object(new T.BoxGeometry(.84,.018,.35),recess,x,surfaceLift(x,z)-.09,z,false)
+  pit.quaternion.setFromUnitVectors(up,gradeNormal(x,z))
+  for(let i=-7;i<=7;i++)detail(x+i*.055,z,.023,.016,.35)
+  for(const side of [-1,1])detail(x,z+side*.168,.85,.016,.026)
+ }
+ const metal=new T.InstancedMesh(new T.BoxGeometry(),iron,treads.length)
+ treads.forEach((m,i)=>metal.setMatrixAt(i,m));metal.receiveShadow=true;scene.add(metal)
 }
 function world(atlas,bark,far,plates){
  const q=atlas.image.width/2|0
  const asphalt=sample(atlas,4,4,q-8,q-8),paving=sample(atlas,q+4,4,q-8,q-8),brick=sample(atlas,7,q+6,q-14,q-12,false),bush=sample(atlas,q+4,q+4,q-8,q-8)
  const rind=sample(bark,576,932,68,277)
  atmosphere(far,plates)
- const grass=sample(plates["south-garden"],737,487,134,26);grass.repeat.set(92,255)
- const lawn=object(new T.PlaneGeometry(470,470),lit(grass,0xe7edcc),64,-.185,22,false);lawn.rotation.x=-PI/2
- // Retain the surveyed model's street coordinates, paving, drains and lamps.
- // The old building faces are replaced as a unit to avoid duplicate windows.
+ const grass=sample(plates["south-garden"],737,487,134,26)
+ const terrain=new T.PlaneGeometry(400,210,250,120)
+ terrain.rotateX(-PI/2)
+ const verts=terrain.attributes.position
+ for(let i=0;i<verts.count;i++)verts.setY(i,surfaceLift(64+verts.getX(i),22+verts.getZ(i))-.19)
+ terrain.computeVertexNormals()
+ winterGrass(object(terrain,lit(grass,0xe7edcc),64,0,22,false).material)
+ // Retain only the original lamp meshes and keep their shafts vertical.
  for(const p of g.meshes[0].primitives){
   const c=g.materials[p.material].name.slice(1)
-  if(!['696660','b4a995','c6bfb0','787d4f','28302f','797267','f4deb0'].includes(c))continue
-  const verts=array(p.attributes.POSITION),N=array(p.attributes.NORMAL),indices=array(p.indices),geo=new T.BufferGeometry()
-  if(c==='c6bfb0')continue
-  if(c==='b4a995'||c==='787d4f'){
-   // Trim only the long original strips. House approaches retain their endpoints.
-   for(let i=0;i<verts.length;i+=3){
-    if(verts[i]<-180)verts[i]=-12.65-64
-    if(verts[i]>180)verts[i]=144.65-64
-   }
+  if(c!=='28302f'&&c!=='f4deb0')continue
+  const v=array(p.attributes.POSITION).slice(),idx=array(p.indices),indices=[]
+  for(let i=0;i<idx.length;i+=3){
+   const k=idx[i]*3
+   if(Math.abs(Math.abs(v[k+2])-5.22)<.36&&lamps.some(x=>Math.abs(v[k]+64-x)<.36))indices.push(idx[i],idx[i+1],idx[i+2])
   }
-  let I=indices
-  if(c==='28302f'){
-   I=[]
-   for(let i=0;i<indices.length;i+=3){
-    const dz=Math.abs(verts[indices[i]*3+2])
-    if(dz<5.58&&Math.min(Math.abs(verts[indices[i]*3]+84),Math.abs(verts[indices[i]*3]-90))>1)I.push(indices[i],indices[i+1],indices[i+2])
-   }
-   I=new Uint32Array(I)
+  const geo=new T.BufferGeometry()
+  for(let k=0;k<v.length;k+=3){
+   const x=lamps.find(x=>Math.abs(v[k]+64-x)<.4)
+   if(x!==undefined)v[k+1]+=surfaceLift(x,v[k+2]>0?27.22:16.78)
   }
-  // Shift the grass strip and its side faces from the back of the walk to the curb.
-  if(c==='787d4f')for(let i=2;i<verts.length;i+=3){
-   if(Math.abs(verts[i])<9)verts[i]-=Math.sign(verts[i])*2.24
-  }
-  const m=c==='696660'?asphalt:c==='787d4f'?grass:c==='b4a995'||c==='c6bfb0'?paving:null
-  const tint=m===asphalt?0xb8b8bd:m===paving?(c==='b4a995'?0xfff7e9:0xe1dace):m===grass?0xb8bbab:'#'+c
-  if(c==='28302f'){
-   // Smooth the vertical shafts while preserving horizontal edges and collars.
-   const sums=new Map(),keys=[]
-   for(let i=0;i<verts.length;i+=3){
-    if(Math.abs(N[i+1])>.5)continue
-    const key=[verts[i],verts[i+1],verts[i+2]].map(v=>v.toFixed(4)).join(',')
-    keys.push([i,key])
-    if(!sums.has(key))sums.set(key,V())
-    sums.get(key).add(V(N[i],N[i+1],N[i+2]))
-   }
-   for(const [i,key] of keys)sums.get(key).normalize().toArray(N,i)
-  }
-  if(c==='f4deb0'){
-   for(let i=0;i<verts.length;i+=3){
-    if(Math.abs(verts[i]+84)<1||Math.abs(verts[i]-90)<1)verts[i+1]-=10
-   }
-  }
+  geo.setIndex(indices)
+  geo.setAttribute('position',new T.BufferAttribute(v,3))
+  geo.setAttribute('normal',new T.BufferAttribute(array(p.attributes.NORMAL),3))
   const mat=c==='28302f'?new T.MeshPhongMaterial({color:0x323131,specular:0x98887c,shininess:24}):
-   c==='f4deb0'?new T.MeshPhongMaterial({color:0xfff0ce,emissive:0x443526,specular:0xffffee,shininess:42}):lit(m,tint)
-  if(m===grass){
-   mat.customProgramCacheKey=()=>'tree-soil'
-   mat.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 vergePos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvergePos=position;')
-    shader.uniforms.aggregate={value:asphalt}
-    shader.fragmentShader='varying vec3 vergePos; uniform sampler2D aggregate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-     vec2 p=vec2(vergePos.x,abs(vergePos.z)+vergePos.y);
-     float grit=texture2D(aggregate,p*.68).r;
-     float mottling=texture2D(aggregate,p*.16).r;
-      float shoulder=smoothstep(.46,.76,abs(p.y-5.79)+.14*grit);
-      vec3 earth=vec3(.135,.081,.04)*(.51+2.4*grit);
-      diffuseColor.rgb=mix(diffuseColor.rgb,earth,clamp(.18+.74*shoulder+.23*sin(p.x*2.+p.y*6.),0.,1.))*(.61+2.2*mottling);
-     `)
-   }
-  }
-  if(m===asphalt||c==='b4a995')pavement(mat,m===asphalt,plates)
-  const uv=[],scale=m===asphalt?3.86:m===grass?240:2
-  for(let i=0;i<verts.length;i+=3){
-   const x=verts[i],y=verts[i+1],z=verts[i+2],top=Math.abs(N[i+1])>.7,u=Math.abs(N[i])>.7?z:x
-   uv.push(u/scale,(top?z:y)/scale)
-  }
-  geo.setAttribute('position',new T.BufferAttribute(verts,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setIndex(new T.BufferAttribute(I,1));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   new T.MeshPhongMaterial({color:0xfff0ce,emissive:0x443526,specular:0xffffee,shininess:42})
   object(geo,mat,64,0,22)
  }
- sidewalks(paving,asphalt,plates)
+ sidewalks(paving,asphalt,plates,grass)
  streetscape(plates,paving,brick)
  foliage(rind,bush,plates);cars(plates['2339']);detailGround()
 }
@@ -267,7 +297,8 @@ function foliage(rind,leaves,plates){
  for(let i=0;i<planting.length;i++){
   const small=i>=trees.length,scale=small?.46+random()*.27:.86+random()*.32
   let [x,z]=planting[i],h=(3.45+random()*2.1)*scale,R=(.102+random()*.182)*scale
-  let base=V(x,-.07,z),p=V(x+random()*.43-.2,h,z+random()*.26-.13)
+  const lift=surfaceLift(x,z)
+  let base=V(x,lift-.07,z),p=V(x+random()*.43-.2,h+lift,z+random()*.26-.13)
   bole(base,p,R,i*1.73)
   const branches=4+Math.floor(random()*4)
   for(let j=0;j<branches;j++){
@@ -283,7 +314,7 @@ function foliage(rind,leaves,plates){
  let spray=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:boughTexture(),transparent:true,alphaTest:.07,side:T.DoubleSide,depthWrite:false,opacity:.52,forceSinglePass:true}),sprays.length)
  sprays.forEach((m,i)=>spray.setMatrixAt(i,m));scene.add(spray)
  function shrub(x,z,size,h){
-  dummy.position.set(x,h*.31,z);dummy.scale.set(size,h*.73,size*.96);dummy.rotation.set(.12*random(),random()*6,.09*random());dummy.updateMatrix()
+  dummy.position.set(x,h*.31+surfaceLift(x,z),z);dummy.scale.set(size,h*.73,size*.96);dummy.rotation.set(.12*random(),random()*6,.09*random());dummy.updateMatrix()
   hedges.push(dummy.matrix.clone())
  }
  for(let [a,x,z,w] of active)for(let d of [-1,1])for(let i=2.36;i<w/2-.12;i+=.67){

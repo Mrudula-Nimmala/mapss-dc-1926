@@ -27,7 +27,8 @@ function cars(far){
  const box=(...args)=>shape(cube,...args)
  const disk=(m,x,y,z,r,h)=>shape(tube,m,x,y,z,r,h,r,PI/2)
  for(let [x,z,color] of vehicles){
-  root.position.set(x,-.09,z);root.rotation.y=z<22?0:PI;root.updateMatrix()
+  root.position.set(x,surfaceLift(x,z)-.09,z)
+  root.quaternion.setFromUnitVectors(up,gradeNormal(x,z));root.rotateY(z<22?0:PI);root.updateMatrix()
   let paint=mat(color,79,.036)
   box(steel,0,.475,0,3.85,.18,1.27)
   shape(body,paint,-.49,.871,0,1,1,1)
