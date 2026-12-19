@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#142628;color:#fffdf6;font:14px/1.48 system-ui}
 canvas,#shade,#markers,#loading{position:fixed;inset:0;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}
-#shade{background:linear-gradient(#030f1e5e,transparent 19%,transparent 73%,#121a22a1);pointer-events:none}
+#shade{background:linear-gradient(#030f1e38,transparent 15%,transparent 78%,#121a2266);pointer-events:none}
 header,footer{position:fixed;display:flex;align-items:center;left:2.8%;right:2.8%;gap:8px;pointer-events:none}
 header{top:20px}footer{bottom:18px;justify-content:center;flex-direction:column}h1,h2{font:normal 31px/1.1 Georgia;margin:3px 0}header>div{margin-right:auto;text-shadow:0 1px 7px #152220}
 small{font:bold 10px system-ui;text-transform:uppercase;letter-spacing:1.9px;color:#fff1cd}
@@ -14,7 +14,6 @@ button:hover,select:hover,.btn:hover,.gold,button.on{background:#f9e7bd;color:#1
 #picker{width:clamp(134px,21vw,245px);text-overflow:ellipsis}
 nav{pointer-events:auto;padding:5px;display:flex;align-items:center;gap:3px;box-shadow:0 4px 16px #1113}
 nav button{border:0;background:none;height:42px;min-width:42px;font-size:17px;padding:0 11px}
-#drive{font-size:14px;min-width:130px}#drive:before{content:'▶';font-size:12px;margin-right:8px}#drive.running:before{content:'Ⅱ'}
 #hint{text-align:center;text-shadow:0 1px 4px #000,0 1px 10px #000;font-weight:500;font-size:12px}
 #markers{pointer-events:none}.pin{position:absolute;transform:translate(-50%,-100%);padding:6px 12px;box-shadow:0 2px 10px #0309075e;font-size:12px}
 .pin:after{content:'';position:absolute;height:22px;left:50%;border-left:1px solid #fff;top:100%}
@@ -33,7 +32,7 @@ dialog{border:0;width:min(950px,95vw);max-height:90dvh;border-radius:17px;paddin
 dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:#165354}dialog::backdrop{background:#07191ccc}#dismiss{position:sticky;top:0;float:right}hr{border:none;border-top:1px solid #13272130;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid img{display:block;width:100%;height:34vh;background:#142727;object-fit:contain;margin-bottom:6px}
 [hidden]{display:none!important}.minimal header,.minimal footer,.minimal #pinFile,.minimal .pin,.minimal #overview,.minimal #tools button:not(#clear){display:none}
 @media(max-width:960px){h1{font-size:25px}header{top:12px;gap:5px}#pinFile{bottom:44px;max-width:166px}#pinFile span{font-size:15px}#tools button{height:36px;width:36px}button,select,.btn{padding:9px 11px;font-size:12px}#hint{font-size:11px}small{letter-spacing:1.3px}}
-@media(max-width:760px){#pinFile{bottom:99px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;max-width:90vw;padding:6px 14px}#pinFile span{display:inline;font:600 12px system-ui;margin-right:6px}header{flex-wrap:wrap}header>div{width:100%}#picker{flex:1;width:auto;min-width:0}#overview{top:115px}nav button{min-width:34px;font-size:16px;padding:0 8px}#drive{min-width:106px;font-size:12px}#tools{top:37%}footer{bottom:10px}#hint{font-size:10px}#tools button{width:34px;height:34px}.pin{padding:6px 9px}h1{font-size:22px}}
+@media(max-width:760px){#pinFile{bottom:99px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;max-width:90vw;padding:6px 14px}#pinFile span{display:inline;font:600 12px system-ui;margin-right:6px}header{flex-wrap:wrap}header>div{width:100%}#picker{flex:1;width:auto;min-width:0}#overview{top:115px}nav button{min-width:34px;font-size:16px;padding:0 8px}#tools{top:37%}footer{bottom:10px}#hint{font-size:10px}#tools button{width:34px;height:34px}.pin{padding:6px 9px}h1{font-size:22px}}
 @media(max-width:605px){.grid{grid-template-columns:1fr}dialog{padding:14px}#hint{max-width:310px}#pinFile{bottom:106px}}
 @media(max-height:470px){header{top:5px}header>div{width:auto}header small,#hint,#pinFile{display:none}#tools{top:23%}footer{bottom:5px}nav button{height:30px}#overview{top:58px}#tools button{width:30px;height:30px}}
 
@@ -46,14 +45,52 @@ dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:
 @media(max-height:600px) and (max-width:760px){#pinFile{bottom:93px}}
 @media(max-width:450px){#hint{font-size:0}#hint:after{font-size:10px;content:'Drag to look · Tap the road to walk · AI study'}#tools{top:32%}}
 @media(min-width:761px) and (max-width:991px){#pinFile{max-width:155px}}
-#pace{position:fixed;bottom:30px;right:2.8%;font-size:12px;font-variant-numeric:tabular-nums}
+#pace{position:fixed;bottom:38px;right:2.8%;font-size:12px;font-variant-numeric:tabular-nums}
 .minimal #pace{display:none}
-@media(max-width:760px){#pace{bottom:151px;right:50%;transform:translateX(50%);padding:5px 12px;font-size:11px}}
-@media(max-height:600px) and (max-width:760px){#pace{bottom:auto;top:103px;left:2.8%;right:auto;transform:none}}
-@media(max-height:470px){#pace{top:61px}}
+nav{gap:4px;user-select:none;touch-action:manipulation}
+nav button{display:grid;place-items:center;padding:0;backdrop-filter:none}
+button:disabled{opacity:.4;cursor:default}
+nav button[data-k]{touch-action:none;-webkit-touch-callout:none;user-select:none;font-size:21px;background:#ffffff10}
+nav button[data-k]:hover{color:#f9e7bd;background:#ffffff27}
+nav button.pressed,nav button[data-k]:active{color:#112b27;background:#ffd189;transform:scale(.95)}
+nav .autoWalk{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;width:110px;background:#ffffff1a}
+nav .autoWalk.gold,nav .autoWalk:hover{background:#f9e7bd;color:#122827}
+nav .autoWalk:before{content:'▶';font-size:10px}
+nav .autoWalk.running:before{content:'Ⅱ'}
+nav .autoWalk.running{background:#f7c282}
+#motionBar{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;text-shadow:0 1px 4px #000,0 0 10px #000}
+#distance{font-variant-numeric:tabular-nums;color:#fff1cd}
+#rail{width:94px;height:4px;border-radius:5px;background:#ffffff69;overflow:hidden}
+#track{display:block;height:100%;background:#ffd189}
+#pinFile{bottom:31px;max-width:min(245px,21vw)}
+#hint{display:none}
+@media(max-width:980px){
+ #pinFile{bottom:107px;left:2.8%;max-width:54vw;transform:none;padding:8px 13px}
+ #pinFile span{font-size:13px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #pace{bottom:109px;padding:8px 12px}
+}
+@media(max-width:580px){
+ footer{bottom:max(8px,env(safe-area-inset-bottom));gap:5px}
+ nav{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:min(340px,96vw);padding:5px 7px;border-radius:23px}
+ nav button{min-width:0;height:38px}
+ nav .autoWalk{grid-row:1;width:100%;grid-column:span 3}
+ #motionBar{width:min(340px,94vw);justify-content:space-between;gap:7px;font-size:11px}
+ #rail{width:auto;flex:1}
+ #pinFile{bottom:129px;max-width:56vw;padding:7px 10px;white-space:normal}
+ #pinFile span{font-size:12px;margin:0}
+ #pace{bottom:132px;padding:8px 10px;font-size:11px}
+ #tools{top:29%}
+ #motion{max-width:62%}
+}
+@media(max-height:510px){
+ #pinFile{display:none}#pace{top:62px;bottom:auto;left:2.8%;right:auto;padding:6px 10px}
+ #tools{top:22%;gap:3px}#tools button{height:29px;width:29px}
+ footer{bottom:5px;gap:4px}nav button{height:32px}
+}
+@media(max-width:580px) and (max-height:510px){#pace{display:none}}
 </style></head><body>
 <div id="shade"></div><div id="markers"></div>
-<header><div><small>MAPSS　/　Free walk</small><h1>S Street NW, 1926</h1></div>
+<header><div><small>MAPSS　/　Free walk · AI study</small><h1>S Street NW, 1926</h1></div>
 <select id="picker" aria-label="Walk to an address"><option value="">Visit a house</option></select>
 <button onclick="toggleMap()" id="mapBtn">Map</button><a class="btn gold" href="./" id="toPanorama">360°</a><a href="studies/" id="gallery" class="btn">Photos</a></header>
 <section id="overview" hidden><div id="location"><small>WEST　·　2300 BLOCK　·　EAST</small><span id="meters"></span></div><div id="chart"></div><small>Choose a house to walk there</small></section>
@@ -62,24 +99,30 @@ dialog small{color:#7f5327}dialog h2{margin:9px 0 12px}dialog a:not(.btn){color:
 <button id="clear" onclick="minimal()" title="Hide or show controls" aria-label="Hide or show controls">⛶</button>
 <button onclick="help()" title="Controls and sources" aria-label="Controls and sources">?</button></div>
 <button id="pinFile" onclick="fileAt(current)"><span id="title"></span><small id="action">House file ↗</small></button>
-<button id="pace" onclick="changePace()" title="Change walking speed">Walk · 2.45 m/s</button>
-<footer><nav>
-<button onclick="step(-1)" title="Previous house" aria-label="Previous house">‹</button>
-<button data-k="a" aria-label="Step left">←</button><button data-k="w" aria-label="Walk forward">↑</button>
-<button class="gold" id="drive" onclick="drive()">Walk west</button>
-<button data-k="s" aria-label="Walk back">↓</button><button data-k="d" aria-label="Step right">→</button>
-<button onclick="step(1)" title="Next house" aria-label="Next house">›</button>
-</nav><div id="hint">Drag to look 360°　·　Click the road or use WASD　·　AI reconstruction</div></footer>
+<button id="pace" onclick="changePace()" title="Change walking speed">Speed · Walk</button>
+<footer>
+<nav aria-label="Street controls">
+<button id="previousHouse" onclick="step(-1)" title="Previous house" aria-label="Previous house">‹</button>
+<button data-k="a" aria-label="Step left" title="Step left · A">←</button>
+<button data-k="w" aria-label="Walk forward" title="Walk forward · W">↑</button>
+<button class="autoWalk gold" id="drive" onclick="drive(1)">Walk west</button>
+<button class="autoWalk" id="east" onclick="drive(-1)">Walk east</button>
+<button data-k="s" aria-label="Walk back" title="Walk back · S">↓</button>
+<button data-k="d" aria-label="Step right" title="Step right · D">→</button>
+<button id="nextHouse" onclick="step(1)" title="Next house" aria-label="Next house">›</button>
+</nav>
+<div id="motionBar"><span id="motion">Tap an arrow or hold to walk</span><span id="rail"><span id="track"></span></span><span id="distance"></span></div>
+</footer>
 <dialog id="info"><button onclick="closeFile()" id="dismiss">Close ×</button><div id="record"></div></dialog>
 <div id="loading"><small>MAPSS　/　1926</small><b>Walking S Street</b><span id="status">Mapping 360° views onto S Street…</span><progress id="bar" max="13" value="0"></progress><a href="./">Return to 360° panoramas</a></div>
 <script>window.onerror=function(m){document.getElementById('status').textContent='Unable to start 3D. '+String(m).slice(0,120)};</script>
 <script src="vendor/three.min.js"></script>
 <script src="src/block.js"></script>
-<script src="src/scene.js?v=walk2"></script>
+<script src="src/scene.js?v=street5"></script>
 <script src="src/records.js"></script>
-<script src="src/relief.js?v=walk2"></script>
-<script src="src/landscape.js?v=walk2"></script>
-<script src="src/enrich.js?v=walk2"></script>
-<script src="src/cars.js?v=walk2"></script>
-<script src="src/nav.js?v=walk2"></script>
+<script src="src/relief.js?v=street5"></script>
+<script src="src/landscape.js?v=street5"></script>
+<script src="src/enrich.js?v=street5"></script>
+<script src="src/cars.js?v=street5"></script>
+<script src="src/nav.js?v=street5"></script>
 </body></html>
