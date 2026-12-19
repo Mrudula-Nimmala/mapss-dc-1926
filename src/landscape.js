@@ -251,68 +251,118 @@ function world(atlas,bark,far,plates){
  }
  sidewalks(paving,asphalt,plates,grass)
  streetscape(plates,paving,brick)
- foliage(rind,bush,plates);cars(plates['2339']);detailGround()
+ foliage(rind,bush);cars(plates['2339']);detailGround()
 }
-function foliage(rind,leaves,plates){
- const stems=[],dummy=new T.Object3D(),hedges=[],sprays=[]
- function stick(p,q,diam){let d=q.clone().sub(p);dummy.position.lerpVectors(p,q,.5);dummy.scale.set(diam,d.length()*1.035,diam);dummy.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());dummy.updateMatrix();stems.push(dummy.matrix.clone())}
- function fork(p,vec,radius,n){
-  let q=p.clone().add(vec)
-  const bend=V(random()-.5,random()-.5,random()-.5).multiplyScalar(vec.length()*.23)
-  let prev=p
-  for(let j=1;j<=4;j++){
-   const k=j/4
-   let next=p.clone().lerp(q,k).addScaledVector(bend,4*k*(1-k))
-   stick(prev,next,radius*(1.12-.51*k));prev=next
-  }
-  if(n===0){
-   let u=vec.clone().normalize(),length=vec.length()*(1.45+random()*.74)
-   dummy.position.copy(p).addScaledVector(u,length*.5);dummy.scale.set(length*1.2,length,1)
-   dummy.quaternion.setFromUnitVectors(V(0,1,0),u);dummy.rotateY(random()*PI);dummy.updateMatrix();sprays.push(dummy.matrix.clone())
-  }
-  if(!n)return
-  let a=random()*PI*2
-  for(let i=0;i<2;i++){
-   let k=a+i*2.85,L=vec.length(),u=vec.clone().multiplyScalar(.72)
-   u.x+=Math.sin(k)*L*.43;u.y+=(random()-.58)*.5*L;u.z+=Math.cos(k)*L*.43
-   u.setLength(L*(.58+random()*.26));fork(q,u,radius*.555,n-1)
+// Continuous tapered limbs, with the texture following each centreline.
+// A single indexed mesh per block keeps even the fine forks inexpensive.
+function winterTrees(rind){
+ const points=[],uv=[],light=[],ids=[],sprays=[],dummy=new T.Object3D()
+ const up=V(0,1,0)
+ function sweep(curve,radius,sides,tone,bole=false){
+  let u=V(1,0,0),walk=random(),phase=random()*6.28
+  const repeat=bole?3:1
+  for(let i=0;i<curve.length;i++){
+   const t=i/(curve.length-1),p=curve[i],dir=curve[Math.min(curve.length-1,i+1)].clone().sub(curve[Math.max(0,i-1)]).normalize()
+   if(i)walk+=curve[i-1].distanceTo(p)
+   if(Math.abs(dir.dot(u))>.99)u=V(0,0,1)
+   const v=dir.clone().cross(u).normalize()
+   u=v.clone().cross(dir).normalize()
+   const r=radius(t),start=points.length/3
+   for(let j=0;j<=sides;j++){
+    const a=2*PI*j/sides
+    const furrow=.5+.5*Math.cos(5*a+phase+t*2.6)
+    const flare=bole?(.26+1.18*furrow**3)*Math.exp(-t*16):0
+    const R=r*(.976+.045*furrow+.042*Math.sin(3*a+phase+t*6)+flare)
+    const w=p.clone().addScaledVector(u,R*Math.cos(a)).addScaledVector(v,R*Math.sin(a))
+    points.push(w.x,w.y,w.z)
+    uv.push(repeat*j/sides,walk*(bole?.45:.93))
+    const lum=tone*(.77+.22*furrow)*(bole?.48+.52*Math.min(1,t*6):1)
+    light.push(lum,lum*.97,lum*.94)
+    if(j<sides&&i){
+     const k=start+j,h=k-sides-1
+     ids.push(h,h+1,k,k,h+1,k+1)
+    }
+   }
   }
  }
- // Vary the taper and root flare along one continuous trunk.
- function bole(base,p,R,phase){
-  const g=new T.CylinderGeometry(1,1,1,20,20,true),v=g.attributes.position
-  for(let i=0;i<v.count;i++){
-   const t=v.getY(i)+.5,x=v.getX(i),z=v.getZ(i),a=Math.atan2(z,x)
-   const c=base.clone().lerp(p,t)
-   const flute=.5+.5*Math.cos(5*a+phase+t*3)
-   const radius=R*(1.03-.36*t+.065*Math.sin(3*a+t*8)+(.53+1.42*flute**3)*Math.exp(-t*16))
-   v.setXYZ(i,c.x+x*radius+R*.39*Math.sin(phase+t*5)*Math.sin(PI*t),c.y,c.z+z*radius)
+ function limb(p,vec,R,n,tone){
+  const L=vec.length(),curve=[p],bend=V(random()-.5,random()-.5,random()-.5).multiplyScalar(L*.32)
+  bend.y+=n===2?L*.10:0
+  const count=n===2?8:4
+  for(let j=1;j<=count;j++){
+   const t=j/count,q=p.clone().addScaledVector(vec,t).addScaledVector(bend,4*t*(1-t))
+   q.x+=(random()-.5)*L*.021;q.z+=(random()-.5)*L*.021
+   curve.push(q)
   }
-  g.computeVertexNormals()
-  object(g,trunkMaterial)
+  sweep(curve,t=>R*(1-.7*t),5+n*2,tone)
+  if(!n){
+   dummy.position.copy(curve[count]);dummy.quaternion.setFromUnitVectors(up,vec.clone().normalize());dummy.rotateY(random()*PI)
+   const len=L*(1.24+random()*.9)
+   dummy.translateY(len*.482);dummy.scale.set(len*1.13,len,1);dummy.updateMatrix();sprays.push(dummy.matrix.clone())
+   return
+  }
+  // A leader and staggered side shoots, instead of a symmetric Y at every tip.
+  const phase=random()*PI*2
+  for(let i=0;i<3;i++){
+   const at=i===0?count:i===1?count-1:count/2
+   const angle=phase+2.4*i
+   const child=vec.clone().normalize().multiplyScalar(i?.59:.86)
+   const spread=i?.75:.29
+   child.x+=spread*Math.cos(angle);child.z+=spread*Math.sin(angle)
+   child.y+=.24+random()*.33
+   child.setLength(L*(i?.43+.22*random():.55+.24*random()))
+   limb(curve[at],child,R*(i===2?.52:.38),n-1,tone*.93)
+   if(i===2||n===2){
+    const pt=curve[at-1],length=L*(.18+.18*random())
+    dummy.position.copy(pt);dummy.quaternion.setFromUnitVectors(up,child.clone().normalize())
+    dummy.rotateY(random()*PI);dummy.rotateZ(.67);dummy.translateY(length*.48)
+    dummy.scale.set(length,length,1);dummy.updateMatrix();sprays.push(dummy.matrix.clone())
+   }
+  }
  }
- const trunkMaterial=lit(rind,0xa5998c)
- rind.repeat.set(3,1.4)
  const planting=[...trees,[94,6],[110,3],[113,8],[97,1],[102,-1],[30,39],[40,40],[59,37],[82,40],[129,42]]
- for(let i=0;i<planting.length;i++){
-  const small=i>=trees.length,scale=small?.46+random()*.27:.86+random()*.32
-  let [x,z]=planting[i],h=(3.45+random()*2.1)*scale,R=(.102+random()*.182)*scale
-  const lift=surfaceLift(x,z)
-  let base=V(x,lift-.07,z),p=V(x+random()*.43-.2,h+lift,z+random()*.26-.13)
-  bole(base,p,R,i*1.73)
-  const branches=4+Math.floor(random()*4)
-  for(let j=0;j<branches;j++){
-   let a=j*2.4+i*.7,k=1.14+random()*2.55
-   let u=V(Math.cos(a)*k,1.84+random()*2.71,Math.sin(a)*k).multiplyScalar(scale)
-   if(!j)u.set(.36*scale,3.6*scale,.53*scale)
-   fork(base.clone().lerp(p,j?.54+random()*.44:1),u,R*(j?.26+.26*random():.65),3)
+ for(const [i,[x,z]] of planting.entries()){
+  const garden=i>=trees.length,wilson=!garden&&x===81
+  const size=wilson?.46:garden?.48+random()*.23:.59+random()*.55
+  const R=wilson?.088:(.13+.099*random())*size,h=2.32+size*(1.4+random()*1.53)
+  const phase=random()*6.28,tone=.62+random()*.5,lean=(random()-.5)*size*.68
+  const base=surfaceLift(x,z),curve=[]
+  for(let j=0;j<=16;j++){
+   const t=j/16
+   curve.push(V(x+t*lean+R*.44*Math.sin(phase+t*6)*t,base-.075+h*t,z+R*.77*Math.sin(t*4)*t))
+  }
+  sweep(curve,t=>R*(1.07-.43*t),16,tone,true)
+  // Flutes continue into irregular roots, disappearing into the soil.
+  for(let j=0;j<6;j++){
+   const a=phase+j*1.047+random()*.39,L=Math.min(.59,R*(1.9+random()*1.4))
+   const path=[]
+   for(let k=0;k<=6;k++){
+    const t=k/6,X=x+Math.cos(a+t*.16)*L*t,Z=z+Math.sin(a+t*.16)*L*t
+    path.push(V(X,surfaceLift(X,Z)+R*(.98*(1-t)**3-.16*t),Z))
+   }
+   sweep(path,t=>R*(.52-.48*t),6,tone*.69)
+  }
+  const total=4+Math.floor(random()*3)
+  for(let j=0;j<total;j++){
+   const a=phase+j*2.4,span=(j?1.95+random()*2.16:.56)*size
+   const b=curve[j?Math.floor(16-(j/total)*6):16]
+   const v=V(Math.cos(a)*span,(j?1.98+random()*2.35:4.32)*size,Math.sin(a)*span)
+   limb(b,v,R*(j?.29+random()*.22:.67),2,tone)
   }
  }
- let mesh=new T.InstancedMesh(new T.CylinderGeometry(.87,1.05,1,8,1,true),lit(rind,0xaa9b8a),stems.length)
- stems.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
- crowns(sprays,plates)
- let spray=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:boughTexture(),transparent:true,alphaTest:.07,side:T.DoubleSide,depthWrite:false,opacity:.52,forceSinglePass:true}),sprays.length)
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(light,3))
+ geometry.setIndex(ids);geometry.computeVertexNormals()
+ const bark=new T.MeshPhongMaterial({map:rind,bumpMap:rind,bumpScale:.028,vertexColors:true,shininess:5,specular:0x0b0b0a,color:0xa4a3a2})
+ object(geometry,bark)
+ const spray=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:boughTexture(),transparent:true,alphaTest:.045,side:T.DoubleSide,depthWrite:false,opacity:.78,forceSinglePass:true}),sprays.length)
  sprays.forEach((m,i)=>spray.setMatrixAt(i,m));scene.add(spray)
+}
+function foliage(rind,leaves){
+ winterTrees(rind)
+ const dummy=new T.Object3D(),hedges=[]
  function shrub(x,z,size,h){
   dummy.position.set(x,h*.31+surfaceLift(x,z),z);dummy.scale.set(size,h*.73,size*.96);dummy.rotation.set(.12*random(),random()*6,.09*random());dummy.updateMatrix()
   hedges.push(dummy.matrix.clone())
