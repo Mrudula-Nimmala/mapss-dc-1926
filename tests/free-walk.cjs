@@ -56,7 +56,28 @@ for(const x of [0,34,80,120]){
  }
 }
 const motion=part(nav,'function smoothAngle','async function boot')
+const details=part(nav,'const streetDetails=','const detailsMenu=')
+const fleet=new T.Scene()
+const vehicles=Function('T','scene',`
+ const V=(...xyz)=>new T.Vector3(...xyz),clamp=T.MathUtils.clamp,PI=Math.PI
+ ${terrain}
+ ${source('cars')}
+ cars(new T.Texture())
+ return vehicles
+`)(T,fleet)
+const stops=Function(details+';return streetDetails')()
+assert.equal(new Set(vehicles.map(v=>v[3])).size,4)
+for(const [x,z,,style] of vehicles){
+ assert.equal(stops[style][2],x)
+ assert.equal(stops[style][4],z)
+}
+assert.ok(fleet.children.length>0)
+for(const mesh of fleet.children){
+ assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+ assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite))
+}
 const harness=Function('T',`
+${details}
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(),pos=cam.position
 const PI=Math.PI,clamp=T.MathUtils.clamp,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 let keys={};const sky={position:new T.Vector3()},r={render(){}},document={hidden:false,querySelectorAll:()=>[]}

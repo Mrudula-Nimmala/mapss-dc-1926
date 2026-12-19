@@ -88,6 +88,11 @@ nav .autoWalk.running{background:#f7c282}
  footer{bottom:5px;gap:4px}nav button{height:32px}
 }
 @media(max-width:580px) and (max-height:510px){#pace{display:none}}
+/* Leave space for the speed selector below the source button on short screens. */
+@media(min-height:511px) and (max-height:650px){
+ #tools{top:min(27%,calc(100dvh - 380px));gap:3px}
+ #tools button{width:32px;height:32px}
+}
 #overview{max-height:calc(100dvh - 138px);overflow:auto}
 .hill{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff28;padding:10px 0 4px;font:13px system-ui}
 #grade{color:#f8d495;font-variant-numeric:tabular-nums}
@@ -127,11 +132,11 @@ nav .autoWalk.running{background:#f7c282}
 <script>window.onerror=function(m){document.getElementById('status').textContent='Unable to start 3D. '+String(m).slice(0,120)};</script>
 <script src="vendor/three.min.js"></script>
 <script src="src/block.js"></script>
-<script src="src/scene.js?v=grade8"></script>
+<script src="src/scene.js?v=street9"></script>
 <script src="src/records.js"></script>
-<script src="src/relief.js?v=grade8"></script>
-<script src="src/landscape.js?v=grade8"></script>
-<script src="src/enrich.js?v=grade8"></script>
-<script src="src/cars.js?v=grade8"></script>
-<script src="src/nav.js?v=grade8"></script>
+<script src="src/relief.js?v=street9"></script>
+<script src="src/landscape.js?v=street9"></script>
+<script src="src/enrich.js?v=street9"></script>
+<script src="src/cars.js?v=street9"></script>
+<script src="src/nav.js?v=street9"></script>
 </body></html>

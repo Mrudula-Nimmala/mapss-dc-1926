@@ -108,34 +108,13 @@ function detailGround(){
  }
  leaves.receiveShadow=true;scene.add(leaves)
 }
-// Irregular branches from the existing panoramas between the modelled limbs.
-// A blue-sky matte preserves fine twigs. Nothing rotates to face the camera.
-function crowns(sprays,plates){
- // Attach a photographed cluster of fine branches to scattered tips.
- // Only use upper twigs, otherwise sections of trunk appear in midair.
- const mat=new T.MeshBasicMaterial({map:sample(plates['2339'],1254,171,224,132),side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true})
- mat.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   vec2 edge=vMapUv*2.-1.;
-   float fade=1.-smoothstep(.63,1.,length(edge));
-   vec3 photo=diffuseColor.rgb;
-   float twig=1.-smoothstep(.052,.267,photo.b-photo.r);
-   diffuseColor.a*=fade*twig*.51;
-   if(diffuseColor.a<.04)discard;
-   diffuseColor.rgb=mix(vec3(.055,.031,.019),min(photo,vec3(.16,.097,.056)),twig*twig);
-  `)
- }
- const mesh=new T.InstancedMesh(new T.PlaneGeometry(1.38,1),mat,Math.floor(sprays.length/9))
- for(let i=0;i<mesh.count;i++)mesh.setMatrixAt(i,sprays[9*i])
- scene.add(mesh)
-}
 function boughTexture(){
  let c=document.createElement('canvas');c.width=c.height=384
  let b=c.getContext('2d');b.lineCap='round'
  function sprig(x,y,a,L,n){
   let u=x+Math.sin(a)*L,v=y-Math.cos(a)*L
   b.beginPath();b.moveTo(x,y);b.quadraticCurveTo((x+u)/2+L*(random()-.5)*.26,(y+v)/2+L*(random()-.5)*.26,u,v)
-  b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.52+(.042*n*n);b.stroke()
+  b.strokeStyle=n>2?'#433832':'#49362a';b.lineWidth=.79+(.053*n*n);b.stroke()
   if(n===1&&random()<.06){
    b.fillStyle=random()<.65?'#92491e':'#ab6b29';b.beginPath();b.ellipse(u,v,2.1,3.8,a,0,2*Math.PI);b.fill()
   }

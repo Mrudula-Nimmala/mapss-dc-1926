@@ -37,14 +37,21 @@ function help(){
  $('record').insertAdjacentHTML('beforeend',`<h3>Street slope</h3>
  <p>Nine modern <a href="https://apps.nationalmap.gov/epqs/">USGS elevation samples</a> along the approximate street axis show a 12.1 m fall from east to west over 174 m. The 1 m terrain data were acquired in 2014. The profile in Map shows this estimate with vertical exaggeration. The walk itself uses the actual height differences.</p>
  <p>The 1926 grade is unverified. Road crown, cross streets, driveway approaches, drain placements, utility covers and foundation heights are interpretations.</p>
+ <h3>Winter trees and motorcars</h3>
+ <p>Open the address menu and choose a street detail to walk up to it. Compare the thin curb tree at Wilson House with the <a href="studies/Sources/LOC-2016836632.jpg" target="_blank">February 1924 photograph</a>. A <a href="studies/Sources/LOC-2016836636.jpg" target="_blank">second funeral view</a> shows enclosed cars on the street. Both photographs are from the National Photo Company collection at the Library of Congress.</p>
+ <p>The <a href="https://blogs.loc.gov/picturethis/2015/04/pictures-to-go-capital-cars/" target="_blank">Library of Congress motorcar collection</a> provides wider Washington context. The four parked cars are period studies. Their models, owners, colours and parking positions in 1926 are unknown. The tree at Wilson House is an estimate. Other trees and their species are illustrative.</p>
  <h3>Reading the street</h3>
  <p>The <a href="Hoover-Views/LOC-2016823691.jpg">Hoover corner photograph</a> (<a href="https://www.loc.gov/item/2016823691/">National Photo Company, 1920–21</a>) shows a narrow raised curb, a planted strip and a clear walk behind it. The model extends that arrangement along the block.</p>
  <p>Two 1926 Washington views informed the tree silhouettes and shade. <a href="https://hdl.loc.gov/loc.pnp/stereo.1s06002">Keystone View Company</a> shows branching over a path by the Washington Monument. <a href="https://www.loc.gov/pictures/item/2016888117/">Harris &amp; Ewing</a> shows tree rows on Pennsylvania Avenue during a Klan march. Neither shows S Street. Tree sizes, paving, corner radii and the short cross streets at either end are illustrative. Select a turn in the address menu, then click down a side street to explore.</p>`)
  $('info').showModal()
 }
 const lamps=[-8,15,39,62,88,108,131,177]
-// Place street trees on the curbside planting strip. Keep the surveyed x positions.
-for(const tree of trees)tree[1]=22+Math.sign(tree[1]-22)*5.79
+// Interpret the tree just east of the Wilson steps. Keep all trunks on soil.
+for(const tree of trees){
+ if(tree[1]<22&&tree[0]===77)tree[0]=81
+ tree[0]=Math.max(-12.02,Math.min(144,tree[0]))
+ tree[1]=22+Math.sign(tree[1]-22)*5.62
+}
 function free(x,z,pad=0){
  if(x< -24||x>156||z<3||z>41)return false
  const cross=Math.min(Math.abs(x+21),Math.abs(x-153))
@@ -166,8 +173,30 @@ $('picker').onchange=e=>{const v=e.target.value
   dir=x>pos.x?1:-1
   route=path(x,22);goal='corner';button()
   if(route.length)face(x,1.54,22)
- }else if(v)visit(+v);
+ }else if(Object.hasOwn(streetDetails,v))detailView(v);else if(v)visit(+v);
  e.target.value='';e.target.blur()}
+// Keep the sightlines reachable from the centre lane while leaving the curb clear.
+const streetDetails={
+ trees:[83.75,24.6,81,3.86,16.38,'Wilson House · curb tree'],
+ sedan:[25.7,22.9,21.5,1.12,18.65,'Sedan · east end'],
+ coupe:[42.8,21.2,47,1.16,25.36,'Coupé · midblock'],
+ touring:[76.5,23.7,74,1.04,18.65,'Open touring car'],
+ coach:[116.8,21.2,121,1.13,25.36,'Town car · west end']
+}
+const detailsMenu=document.createElement('optgroup')
+detailsMenu.label='Street details · studies'
+for(const [id,spot] of Object.entries(streetDetails))detailsMenu.append(new Option(spot[5],id))
+$('picker').append(detailsMenu)
+function detailView(id,instant=false){
+ const [x,z,X,Y,Z]=streetDetails[id]
+ if(instant){
+  pos.set(x,ground(x,z)+1.67,z);face(X,Y,Z);[yaw,pitch]=look;look=null;dir=x>64?-1:1
+ }else{
+  stopWalk();if(!$('overview').hidden)toggleMap()
+  route=path(x,z);goal=id;dir=x>pos.x?1:-1;button()
+  if(route.length)face(x,1.45,z)
+ }
+}
 function zoom(delta){cam.fov=clamp(cam.fov+delta,32,89);cam.updateProjectionMatrix();dirty=true}
 let fullScale=1,renderScale=1,slowFrames=0,previousRender=0
 function resize(){
@@ -310,7 +339,7 @@ function updateUI(){
  $('gradePoint').setAttribute('cy',String(12+(44.604-streetElevation(pos.x))*3.85))
  const metres=pos.x< -16?'East turn':pos.x>144?'West turn':(pos.x+16).toFixed(1)+' / 160 m'
  $('meters').textContent=metres
- const label=goal==='corner'?'Walking to the turn':goal==='walk'?'Walking '+(dir===1?'west':'east'):goal==='house'&&focus!==null?'To '+address(focus):goal?'Walking':feedback||'Tap an arrow or hold to walk'
+ const label=streetDetails[goal]?.[5]|| (goal==='corner'?'Walking to the turn':goal==='walk'?'Walking '+(dir===1?'west':'east'):goal==='house'&&focus!==null?'To '+address(focus):goal?'Walking':feedback||'Tap an arrow or hold to walk')
  $('motion').textContent=label
  $('distance').textContent=metres
  $('track').style.width=clamp((pos.x+16)*.625,0,100)+'%'
@@ -343,6 +372,7 @@ function followPath(dt){
  while(route.length&&Math.hypot(route[0][0]-pos.x,route[0][1]-pos.z)<.001)route.shift()
  if(!route.length){
   if(goal==='corner')look=[pos.x<0?.88:-.88,-.16]
+  if(Object.hasOwn(streetDetails,goal))face(...streetDetails[goal].slice(2,5))
   if(focus!==null)aimAt(focus)
   if(tour)dir=-dir;else if(pos.x>140)dir=-1;else if(pos.x< -12)dir=1
   goal=null;focus=null;tour=false;velocity=0;button()
@@ -403,6 +433,7 @@ async function boot(){
   pos.set(east?-21:153,1.58,22);yaw=east?.88:-.88;pitch=-.16
   dir=east?1:-1
  }
+ if(Object.hasOwn(streetDetails,entry.get("detail")))detailView(entry.get("detail"),true)
  if(pos.x>120)dir=-1
  pos.y=ground(pos.x,pos.z)+1.67
  button()
