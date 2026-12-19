@@ -91,7 +91,7 @@ nav .autoWalk.running{background:#f7c282}
 </style></head><body>
 <div id="shade"></div><div id="markers"></div>
 <header><div><small>MAPSS　/　Free walk · AI study</small><h1>S Street NW, 1926</h1></div>
-<select id="picker" aria-label="Walk to an address"><option value="">Visit a house</option></select>
+<select id="picker" aria-label="Walk to an address"><option value="">Visit a house</option><option value="east">East turn · Hoover</option><option value="west">West turn · 2346</option></select>
 <button onclick="toggleMap()" id="mapBtn">Map</button><a class="btn gold" href="./" id="toPanorama">360°</a><a href="studies/" id="gallery" class="btn">Photos</a></header>
 <section id="overview" hidden><div id="location"><small>WEST　·　2300 BLOCK　·　EAST</small><span id="meters"></span></div><div id="chart"></div><small>Choose a house to walk there</small></section>
 <div id="tools"><button onclick="toggleTags()" id="labels" aria-label="Toggle address labels" title="Address labels">#</button><button id="compass" onclick="turnAround()" title="Turn around" aria-label="Turn around"><svg viewBox="0 0 24 30"><path d="M12 0L19 16 12 13 5 16Z" fill="#f1b36e"/><path d="M12 29L19 16 12 19 5 16Z" fill="white"/></svg></button>
@@ -118,11 +118,11 @@ nav .autoWalk.running{background:#f7c282}
 <script>window.onerror=function(m){document.getElementById('status').textContent='Unable to start 3D. '+String(m).slice(0,120)};</script>
 <script src="vendor/three.min.js"></script>
 <script src="src/block.js"></script>
-<script src="src/scene.js?v=verge6"></script>
+<script src="src/scene.js?v=curbs7"></script>
 <script src="src/records.js"></script>
-<script src="src/relief.js?v=verge6"></script>
-<script src="src/landscape.js?v=verge6"></script>
-<script src="src/enrich.js?v=verge6"></script>
-<script src="src/cars.js?v=verge6"></script>
-<script src="src/nav.js?v=verge6"></script>
+<script src="src/relief.js?v=curbs7"></script>
+<script src="src/landscape.js?v=curbs7"></script>
+<script src="src/enrich.js?v=curbs7"></script>
+<script src="src/cars.js?v=curbs7"></script>
+<script src="src/nav.js?v=curbs7"></script>
 </body></html>
