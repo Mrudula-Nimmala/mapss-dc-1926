@@ -114,7 +114,7 @@ function render(){
  $('needle').style.transform='rotate('+(180-pan)+'deg)'
  // Carry the selected bearing into the single-camera 3D walk.
  const elevation=Math.atan((horizon-408-tilt)*Math.PI/half)*180/Math.PI
- $('free').href='walk.html?v=verge6&bearing='+loopAngle(pan).toFixed(2)+'&elevation='+elevation.toFixed(2)+'#'+view.address
+ $('free').href='walk.html?v=curbs7&bearing='+loopAngle(pan).toFixed(2)+'&elevation='+elevation.toFixed(2)+'#'+view.address
 }
 function request(){if(!raf)raf=requestAnimationFrame(tick)}
 function tick(t){
@@ -161,7 +161,7 @@ function showStop(){
  $('house').setAttribute('aria-label',a+' · '+nameOf(a)+' · House file')
  $('fileLabel').textContent=a==='2300'?'House file & entry ↗':'House file ↗'
  $('count').textContent='0'+(stop+1)+' / 08'
- $('free').href='walk.html?v=verge6#'+a
+ $('free').href='walk.html?v=curbs7#'+a
  document.title=a+' S Street NW · 360° | MAPSS'
  if(location.hash!=='#'+a)history.replaceState(null,'','#'+a)
  for(const [i,b] of Array.from($('dots').children).entries()){
@@ -265,7 +265,7 @@ function choose(i){
 function closeFile(){info.close()}
 function visit(i,near=false){
  const id=views[i][0]
- if(near)location.href='walk.html?v=verge6&steps=1#'+id
+ if(near)location.href='walk.html?v=curbs7&steps=1#'+id
  else choose(station(id))
 }
 function dialog(title,html){

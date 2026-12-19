@@ -11,6 +11,7 @@ for(let i=0;i<8;i++){
  let [a,x,z]=active.find(v=>v[0]===index[i])
  targets.push(vista(i),[x,z<22?12:32])
 }
+for(const x of [-21,153])for(const z of [4,22,40])targets.push([x,z])
 let skips=0,tested=0,collisions=0
 for (const [X,Z] of targets)for(const [x,z] of targets){
  if(Math.hypot(X-x,Z-z)<.5)continue
@@ -32,4 +33,4 @@ console.log({tested,skips,collisions})
 
 assert.strictEqual(skips,0)
 assert.strictEqual(collisions,0)
-assert.strictEqual(tested,342)
+assert.strictEqual(tested,600)

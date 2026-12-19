@@ -211,7 +211,7 @@ function gardens(plates,slab,stone,red){
   batch.quad([x1,height,z],[x2,height,z],[x2,0,z],[x1,0,z],uv,[1,1,.83,.83])
  }
  for(const side of [-1,1]){
-  const ranges=side<0?[[-90,-9.5],[9.50,25.03],[43.43,46.80],[74.76,75.93],[91.57,116.27],[134.72,220]]:[[-90,1.77],[24.77,89.67],[104.85,105.25],[119.47,220]]
+  const ranges=side<0?[[-90,-30],[-12,-9.5],[9.50,25.03],[43.43,46.80],[74.76,75.93],[91.57,116.27],[134.72,144],[162,220]]:[[-90,-30],[-12,1.77],[24.77,89.67],[104.85,105.25],[119.47,144],[162,220]]
   for(const [a,b] of ranges){
    const L=b-a,z=22+9.86*side
    if(a===91.57){
@@ -250,6 +250,17 @@ function gardens(plates,slab,stone,red){
    }
   }
  }
+ // Continue the boundary around the corner, behind the clear sidewalk.
+ for(const x of [-30,-12,144,162])for(const side of [-1,1]){
+  const start=22+side*9.86
+  for(let i=0;i<5;i++){
+   const z=start+side*(i*6+3)
+   slab(red,x,-.14,z,.32,1.23,6,.81)
+   slab(stone,x,1.09,z,.39,.095,6)
+   slab(red,x,-.14,z-3*side,.47,1.46,.48,.83)
+   slab(stone,x,1.32,z-3*side,.56,.095,.58)
+  }
+ }
  north.finish()
  // Feather the tops of the distant garden trees into the sky. The foreground
  // stone walls are separate geometry so they always occlude the background.
@@ -257,7 +268,11 @@ function gardens(plates,slab,stone,red){
  for(const side of [-1,1]){
   for(let i=0;i<6;i++){
    const a=-128+i*65
-   garden(grove,a,a+65,22+side*37,15.5,i%2?[1204,240,618,519]:[618,240,1204,519])
+   for(const [start,end] of [[-128,-29],[-13,145],[161,262]]){
+    const l=Math.max(start,a),r=Math.min(end,a+65)
+    const u=x=>i%2?1204-(x-a)*586/65:618+(x-a)*586/65
+    if(r>l)garden(grove,l,r,22+side*37,15.5,[u(l),240,u(r),519])
+   }
   }
  }
  // A nearer treeline inside the boundary leaves the lawn, ironwork and
@@ -268,7 +283,9 @@ function gardens(plates,slab,stone,red){
  const m=fringe.material
  m.transparent=true;m.depthWrite=false;m.forceSinglePass=true
  m.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  shader.vertexShader='varying float gardenX;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngardenX=position.x;')
+  shader.fragmentShader='varying float gardenX;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   diffuseColor.a*=smoothstep(8.,17.,min(abs(gardenX+21.),abs(gardenX-153.)));
    diffuseColor.a *= (1.-smoothstep(.755,.807,vMapUv.y))*(1.-smoothstep(.045,.235,diffuseColor.b-diffuseColor.r));`)
  }
  fringe.renderOrder=-1
