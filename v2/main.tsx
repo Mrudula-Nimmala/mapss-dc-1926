@@ -21,7 +21,9 @@ function TimeLens(){
  <header>
   <div className="mast"><small>MAPSS II　 /　1926 reconstruction</small><h1>S Street NW</h1></div>
   <select id="picker" aria-label="Walk to an address">
-   <option value="">Explore the block</option><option value="east">East turn · Hoover</option><option value="west">West turn · 2346</option>
+   <option value="">Explore the block</option>
+   <option value="promenade">Walk past Wilson House</option>
+   <option value="east">East turn · Hoover</option><option value="west">West turn · 2346</option>
   </select>
   <button id="mapBtn" onClick={()=>window.mapss.toggleMap()}>Map</button>
   <button className="gold" onClick={open}>1924 archive</button>
@@ -38,7 +40,7 @@ function TimeLens(){
    {records.map((r,i)=><button key={r.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>{r.label}</button>)}
    <a href={'https://www.loc.gov/item/'+photo.id+'/'} target="_blank" rel="noreferrer">Library of Congress ↗</a>
   </div>
-  <p>National Photo Company · Washington, DC. These images document the street in 1924. The 1926 model interprets the colours, landscaping, vehicles and architectural details.</p>
+  <p>National Photo Company · Washington, DC. These photographs show S Street in 1924. Jack E. Boucher’s <a href="Wilson-Front.jpg" target="_blank" rel="noreferrer">1964 HABS photograph</a> also informed the upper façade. The 1926 lighting, finishes, side walls and gardens are interpretations.</p>
   <div className="lensFoot">
    <button onClick={()=>{dialog.current?.close();window.mapss.visitWilson()}}>Walk to Wilson House</button>
    <a href="studies/?view=street">More photographs</a>
