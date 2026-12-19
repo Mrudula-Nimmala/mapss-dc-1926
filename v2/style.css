@@ -1,0 +1,32 @@
+#v2 header{background:linear-gradient(#091d21c9,transparent);inset:0 0 auto;padding:18px 2.8% 38px;gap:7px}
+#v2 .mast{margin-right:auto}
+#v2 h1{font:normal 30px Georgia;margin-top:3px;letter-spacing:-.6px}
+#v2 small{letter-spacing:1.5px}
+#v2 select{width:clamp(138px,18vw,220px)}
+#v2 .lens{width:min(900px,96vw);background:#102728;color:#fff8eb;padding:clamp(12px,2vw,26px);max-height:94dvh}
+.lensHead,.lensFoot{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.lensHead small,.lens a:not(.btn){color:#f2cd91}
+.lens h2{font-size:clamp(20px,3vw,31px)}
+.lens .plate{background:#091718;margin:12px 0}
+.lens img{width:100%;height:min(52dvh,58vw);object-fit:contain;display:block}
+.lensFoot{justify-content:flex-start}
+.lensFoot a{margin-left:auto}
+.lens button[aria-pressed=true]{background:#ffe5b2;color:#122827}
+.lens p{font:14px/1.5 system-ui;color:#cdd8d5}
+@media(max-width:760px){
+ #v2 header{padding-top:10px;flex-wrap:wrap;gap:4px}
+ #v2 .mast{width:100%}
+ #v2 h1{font-size:22px}
+ #v2 small{font-size:9px}
+ #v2 header button,#v2 header .btn,#v2 select{font-size:12px;padding:9px 8px}
+ #v2 select{flex:1;min-width:56px;max-width:190px}
+ #overview{top:109px}
+ #tools{top:max(116px,27%)}
+ .lensFoot a{margin-left:0}
+}
+@media(max-height:510px){
+ #v2 .mast{display:none}
+ #v2 header{justify-content:center}
+ #tools{top:23%}
+ #overview{top:56px}
+}
