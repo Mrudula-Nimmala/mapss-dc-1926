@@ -18,6 +18,7 @@ $('chart').innerHTML='<svg viewBox="0 0 395 140">'+active.map(([a,x,z,w,d])=>{
  let X=351-2.35*x,Y=z<22?94:6,W=Math.max(33,w*2.25)
  return '<g onclick="visit('+indexOf(a)+')"><rect x="'+(X-W/2)+'" y="'+Y+'" width="'+W+'" height="38" rx="3" fill="#e9d8b9"/><text x="'+X+'" y="'+(Y+23)+'" font-size="11" font-weight="bold" text-anchor="middle">'+a+'</text></g>'
 }).join('')+'<path d="M0 70H395" stroke="#a39a80" stroke-width="24"/><path d="M0 70H395" stroke="#fef6d750" stroke-dasharray="9,8"/><path id="heading" d="M0 -23L-11 0H11Z" fill="#ffce81"/><circle id="here" fill="#e48642" stroke="white" stroke-width="2" r="6"/></svg>'
+$('gradeLine').setAttribute('points',streetProfile.map(([x,y])=>[369-(x+21)*343/174,12+(44.604-y)*3.85].join(',')).join(' '))
 function toggleMap(){let e=$('overview');e.hidden=!e.hidden;$('mapBtn').classList.toggle('on',!e.hidden);dirty=true}
 function toggleTags(){labels=!labels;$('labels').classList.toggle('on',!labels);dirty=true}
 function minimal(){document.body.classList.toggle('minimal');dirty=true}
@@ -33,7 +34,10 @@ function select(i){
 function fileAt(i){select(i);compare()}
 function help(){
  stopWalk();keys={};$('record').innerHTML='<small>MAPSS · Washington DC</small><h2>Walking S Street</h2><p>Drag anywhere to turn around. Click ahead on the street or sidewalk, tap an arrow to move 1.5 metres or hold it for continuous movement. WASD and the arrow keys also work. Choose a speed with the pace button. Shift speeds up keyboard walking. Q and E turn in place. Scroll to zoom. Use the compass for a half turn.</p><p>Walk west and Walk east follow the street while you look around. Press Stop walk to pause, or choose the opposite direction to reverse. Select a house from the menu or map to approach it. Click a number or a façade to open the historical record. Hoover House includes an interior study. Press Esc to stop or return to the controls.</p><p>Ten AI panorama images supply the 3D fronts, gardens, road and horizon along this continuous block. Side walls and landscaping are approximations. The panoramas are interpretations of the archival evidence. Colours, side elevations, trees, parked cars, background and distances are illustrative. A street photo, a later survey or a drawing may inform a façade. Check the source dates before citing any image.</p><button onclick="closeFile();const old=current;current=0;compare();current=old">Block history & sources</button> <a href="S-Street-photo-sources.csv">Source index</a> <a href="S-Street-Walk3D.html">Earlier aerial model</a>'
- $('record').insertAdjacentHTML('beforeend',`<h3>Reading the street</h3>
+ $('record').insertAdjacentHTML('beforeend',`<h3>Street slope</h3>
+ <p>Nine modern <a href="https://apps.nationalmap.gov/epqs/">USGS elevation samples</a> along the approximate street axis show a 12.1 m fall from east to west over 174 m. The 1 m terrain data were acquired in 2014. The profile in Map shows this estimate with vertical exaggeration. The walk itself uses the actual height differences.</p>
+ <p>The 1926 grade is unverified. Road crown, cross streets, driveway approaches, drain placements, utility covers and foundation heights are interpretations.</p>
+ <h3>Reading the street</h3>
  <p>The <a href="Hoover-Views/LOC-2016823691.jpg">Hoover corner photograph</a> (<a href="https://www.loc.gov/item/2016823691/">National Photo Company, 1920–21</a>) shows a narrow raised curb, a planted strip and a clear walk behind it. The model extends that arrangement along the block.</p>
  <p>Two 1926 Washington views informed the tree silhouettes and shade. <a href="https://hdl.loc.gov/loc.pnp/stereo.1s06002">Keystone View Company</a> shows branching over a path by the Washington Monument. <a href="https://www.loc.gov/pictures/item/2016888117/">Harris &amp; Ewing</a> shows tree rows on Pennsylvania Avenue during a Klan march. Neither shows S Street. Tree sizes, paving, corner radii and the short cross streets at either end are illustrative. Select a turn in the address menu, then click down a side street to explore.</p>`)
  $('info').showModal()
@@ -52,14 +56,30 @@ function free(x,z,pad=0){
  return true
 }
 function ground(x,z){
- const dx=Math.min(Math.abs(x+21),Math.abs(x-153)),dz=Math.abs(z-22)
- if(dx<8.35){
-  const offset=Math.hypot(8.35-dx,Math.max(0,9.4-dz))-4.65
-  return .025-.112*clamp(.5+offset*3,0,1)
+ const d=Math.abs(z-22),lift=surfaceLift(x,z)
+ let h=-.09+.119*clamp(.5+curbOffset(x,z)*3,0,1)
+ if(d>10&&junctionDistance(x)>8.35)h+=Math.abs(x)<1.52&&z<14?clamp((12.98-z)*.53,0,1.51):clamp((d-11.94)*.53,0,.66)
+ return lift+h
+}
+// March only inside the walkable bounds, then bisect the first terrain hit.
+// A horizontal plane misses uphill clicks and overshoots the downhill curb.
+function groundHit(ray){
+ const p=V()
+ let last=0
+ for(let t=.15;t<200;t+=.24){
+  ray.at(t,p)
+  if(p.x< -24||p.x>156||p.z<3||p.z>41)return null
+  if(p.y<=ground(p.x,p.z)){
+   for(let i=0;i<10;i++){
+    const mid=(last+t)/2
+    ray.at(mid,p)
+    if(p.y>ground(p.x,p.z))last=mid;else t=mid
+   }
+   return ray.at(t,p)
+  }
+  last=t
  }
- let d=Math.abs(z-22),h=-.087*(1-clamp((d-4.56)*3,0,1))
- if(d>10)h+=Math.abs(x)<1.52&&z<14?clamp((12.98-z)*.53,0,1.51):clamp((d-11.94)*.53,0,.66)
- return h
+ return null
 }
 // Half-metre walkable grid. Direct sight lines let the route cut across open paving.
 const width=361,height=77,n=width*height,mask=new Uint8Array(n),coords=id=>[id%width/2-24,Math.floor(id/width)/2+3]
@@ -100,7 +120,7 @@ function button(){
 function stopWalk(){
  resetInput();velocity=0;route=[];goal=null;look=null;focus=null;tour=false;button();dirty=true
 }
-function face(x,y,z){look=[Math.atan2(x-pos.x,pos.z-z),Math.atan2(y-pos.y,Math.hypot(x-pos.x,z-pos.z))]}
+function face(x,y,z){look=[Math.atan2(x-pos.x,pos.z-z),Math.atan2(y+datum(x,z)-pos.y,Math.hypot(x-pos.x,z-pos.z))]}
 function turnAround(){stopWalk();dir=-dir;look=[yaw+PI,.065];button()}
 function drive(sign=dir){
  if(goal&&dir===sign)return stopWalk()
@@ -114,7 +134,7 @@ function drive(sign=dir){
  route=Math.abs(pos.z-22)<.01?[]:path(join,22)
  if(!route.length&&Math.abs(pos.z-22)>.01)route=path(pos.x,22)
  route.push([x,22])
- tour=true;goal='walk';look=[dir*PI/2-.155,.101];button()
+ tour=true;goal='walk';look=[dir*PI/2-.105,.038-dir*.068];button()
 }
 function vantage(i){
  let [a,x,z,w]=lot(i),d=z<22?1:-1
@@ -175,7 +195,7 @@ onresize=resize;resize()
 function point(e){
  let ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX*2/innerWidth-1,1-e.clientY*2/innerHeight),cam)
  let house=ray.intersectObjects(hits,false)[0]
- let p=ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),V())
+ let p=groundHit(ray.ray)
  if(house&&(!p||house.distance<pos.distanceTo(p))){fileAt(indexOf(house.object.userData.a));return}
  if(!p)return
  stopWalk()
@@ -284,6 +304,10 @@ function updateUI(){
  let xx=clamp(351-pos.x*2.35,7,388),yy=70-(pos.z-22)*2.2
  $('here').setAttribute('cx',xx);$('here').setAttribute('cy',yy)
  $('heading').setAttribute('transform','translate('+xx+' '+yy+') rotate('+((yaw+PI)*180/PI)+')')
+ const hill=(datum(pos.x+Math.sin(yaw),pos.z-Math.cos(yaw))-datum(pos.x-Math.sin(yaw),pos.z+Math.cos(yaw)))*50
+ $('grade').textContent=Math.abs(hill)<.5?'Across slope':(hill>0?'↗ Uphill ':'↘ Downhill ')+Math.abs(hill).toFixed(1)+'%'
+ $('gradePoint').setAttribute('cx',String(369-clamp((pos.x+21)/174,0,1)*343))
+ $('gradePoint').setAttribute('cy',String(12+(44.604-streetElevation(pos.x))*3.85))
  const metres=pos.x< -16?'East turn':pos.x>144?'West turn':(pos.x+16).toFixed(1)+' / 160 m'
  $('meters').textContent=metres
  const label=goal==='corner'?'Walking to the turn':goal==='walk'?'Walking '+(dir===1?'west':'east'):goal==='house'&&focus!==null?'To '+address(focus):goal?'Walking':feedback||'Tap an arrow or hold to walk'
@@ -296,7 +320,7 @@ function updateUI(){
  if(west.disabled!==(!goal&&pos.x>=143.99)||east.disabled!==(!goal&&pos.x<=-15.99))button()
  let taken=[],near=Infinity,nearest=current
  active.forEach(([a,x,z,w,b,h],i)=>{
-  let el=pins[i],d=z<22?1:-1,v=V(x,3.72,z+d*1.92),dist=v.distanceTo(pos)
+  let el=pins[i],d=z<22?1:-1,v=V(x,3.8+datum(x),z+d*1.92),dist=v.distanceTo(pos)
   v.project(cam)
   let X=innerWidth*(1+v.x)/2,Y=innerHeight*(1-v.y)/2
   const across=Math.abs(wrap(Math.atan2(x-pos.x,pos.z-(z+d*1.92))-yaw))
@@ -364,8 +388,8 @@ function frame(t){
 }
 async function boot(){
  let i=indexOf(location.hash.slice(1))
- if(i>=4){let [x,z]=vantage(i);pos.set(x,1.67,z);let [,X,Z,,,h]=lot(i);face(X,h*.465,Z);[yaw,pitch]=look;look=null;select(i)}
- else{pos.set(-13.2,1.67,25.6);yaw=cam.aspect<1.5?1.02:.993;pitch=.195;select(4)}
+ if(i>=4){let [x,z]=vantage(i);pos.set(x,ground(x,z)+1.67,z);let [,X,Z,,,h]=lot(i);face(X,h*.465,Z);[yaw,pitch]=look;look=null;select(i)}
+ else{pos.set(-13.2,1.67,25.6);yaw=cam.aspect<1.5?1.02:.993;pitch=.1;select(4)}
  const entry=new URLSearchParams(location.search)
  if(entry.has('bearing')&&Number.isFinite(+entry.get('bearing'))){
   yaw=wrap(+entry.get('bearing')*PI/180)
