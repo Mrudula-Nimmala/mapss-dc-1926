@@ -44,15 +44,28 @@ const motion=part(nav,'function smoothAngle','async function boot')
 const harness=Function('T',`
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(),pos=cam.position
 const PI=Math.PI,clamp=T.MathUtils.clamp,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
-let keys={};const sky={position:new T.Vector3()},r={render(){}},document={hidden:false}
+let keys={};const sky={position:new T.Vector3()},r={render(){}},document={hidden:false,querySelectorAll:()=>[]}
+const free=(x,z)=>x<=144&&x>=-16
 let t=1,yaw=0,pitch=0,last=0,focus=null,drag=null,dir=1,route=[],goal=null,look=null,velocity=0
 let tour=false,ready=true,dirty=true,fullScale=1,renderScale=1
 const $=()=>({open:false}),requestAnimationFrame=()=>{},adaptResolution=()=>{},updateUI=()=>{},button=()=>{},ground=()=>-.087
 ${part(nav,"const paces=","function changePace")}
-${part(nav,"function drive()","function vantage")}
+${part(nav,"function stopWalk()","function vantage")}
+${part(nav,"const strides=","onkeydown=e=>")}
 const path=(x,z)=>[[x,z]]
 ${motion}
-return function run(dt,start,sign,speed){
+function manual(key,taps,holdFrames=0,start=0){
+ stopWalk();pos.set(start,1.583,22);yaw=PI/2;pace=1
+ for(let i=0;i<taps;i++){
+  inputKey(key,1)
+  for(let j=0;j<holdFrames;j++)frame(t+=16)
+  releaseKey(key,1,holdFrames>0)
+ }
+ const released=pos.x
+ for(let i=0;i<160;i++)frame(t+=33)
+ return {x:pos.x,z:pos.z,released,blocked}
+}
+function run(dt,start,sign,speed){
  pos.set(start,1.583,22);dir=sign;pace=speed
  yaw=-sign*PI/2;drive()
  let steps=0,max=0,angle=0
@@ -66,8 +79,18 @@ return function run(dt,start,sign,speed){
   steps++
  }
  return {x:pos.x,steps,max,angle,dir}
-}`)
-const run=harness(T)
+}
+return {run,manual}`)
+const {run,manual}=harness(T)
+for(const [key,dx,dz] of [['w',1,0],['s',-1,0],['a',0,-1],['d',0,1]]){
+ for(const taps of [1,3]){
+  const {x,z}=manual(key,taps)
+  assert.ok(Math.abs(x-1.5*taps*dx)<1e-5&&Math.abs(z-22-1.5*taps*dz)<1e-5)
+ }
+}
+const hold=manual('w',1,80)
+assert.ok(hold.x>2.5&&hold.x===hold.released)
+assert.ok(manual('w',1,0,144).blocked)
 for(const dt of [1000/60,1000/30,70]){
  for(const sign of [-1,1])for(const speed of [0,1,2]){
   const result=run(dt,sign>0?-16:144,sign,speed)
