@@ -1,6 +1,7 @@
 import React,{useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
+export {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 declare global {
  interface Window {mapss:{toggleMap:()=>void,archive:()=>void,visitWilson:()=>void}}
@@ -23,6 +24,7 @@ function TimeLens(){
   <select id="picker" aria-label="Walk to an address">
    <option value="">Explore the block</option>
    <option value="promenade">Walk past Wilson House</option>
+   <option value="tree-walk">Walk past Wilson tree</option>
    <option value="east">East turn · Hoover</option><option value="west">West turn · 2346</option>
   </select>
   <button id="mapBtn" onClick={()=>window.mapss.toggleMap()}>Map</button>
@@ -40,7 +42,7 @@ function TimeLens(){
    {records.map((r,i)=><button key={r.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>{r.label}</button>)}
    <a href={'https://www.loc.gov/item/'+photo.id+'/'} target="_blank" rel="noreferrer">Library of Congress ↗</a>
   </div>
-  <p>National Photo Company · Washington, DC. These photographs show S Street in 1924. Jack E. Boucher’s <a href="Wilson-Front.jpg" target="_blank" rel="noreferrer">1964 HABS photograph</a> also informed the upper façade. The 1926 lighting, finishes, side walls and gardens are interpretations.</p>
+  <p>National Photo Company · Washington, DC. The 1924 house photograph shows the young curb tree. Its trunk and main forks guided the reconstruction. The height, hidden branches and bark colour are estimates. Jack E. Boucher’s <a href="Wilson-Front.jpg" target="_blank" rel="noreferrer">1964 HABS photograph</a> also informed the upper façade. The 1926 lighting, finishes, side walls and gardens are interpretations.</p>
   <div className="lensFoot">
    <button onClick={()=>{dialog.current?.close();window.mapss.visitWilson()}}>Walk to Wilson House</button>
    <a href="studies/?view=street">More photographs</a>

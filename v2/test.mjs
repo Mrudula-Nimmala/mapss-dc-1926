@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import * as Three from 'three'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8')
 const page=read('../v2.html')
 const part=(source,from,to)=>{
@@ -23,12 +25,13 @@ const navigation=[
  nav('function travelSpeed(','function frame('),
  `const pos={x:0,y:0,z:22},$=()=>({hidden:true}),button=()=>{},resetInput=()=>{}
  let goal,focus,look,dir,tour,dirty,velocity,route
- ;({free,ground,datum,path,pos,streetDetails,walkPastWilson,stopWalk,
+ ;({free,ground,datum,path,pos,streetDetails,walkPastWilson,stopWalk,treePass,trees,surfaceLift,
     advance:dt=>{followPath(dt);return {goal,look}}})`
 ].join('\n')
-const {free,ground,datum,path,pos,streetDetails,walkPastWilson,advance,stopWalk}=runInNewContext(navigation,{})
+const {free,ground,datum,path,pos,streetDetails,walkPastWilson,advance,stopWalk,treePass,trees,surfaceLift}=runInNewContext(navigation,{})
 const east=streetDetails['wilson-east'],west=streetDetails['wilson-west']
-const stops=[[84.5,25.8],east,streetDetails['wilson-door'],west,[83.75,9.5]]
+const stops=[[84.5,25.8],east,streetDetails['wilson-door'],west,[83.75,9.5],...treePass,
+ streetDetails.trees,streetDetails['wilson-canopy'],streetDetails['wilson-bark']]
 for(const [X,Z] of stops){
  assert(free(X,Z))
  for(const [x,z] of stops){
@@ -50,9 +53,10 @@ for(let z=12.2;z>9.5;z-=.025){
  const rise=ground(83.75,z-.025)-ground(83.75,z)
  assert(rise>=-1e-6&&rise<.04)
 }
-for(const fps of [24,60,120])for(const [x,z] of [east,west]){
+assert(!free(81,16.38))
+for(const tree of [true,false])for(const fps of [24,60,120])for(const [x,z] of tree?treePass:[east,west]){
  Object.assign(pos,{x,z,y:ground(x,z)+1.67})
- walkPastWilson()
+ walkPastWilson(tree)
  for(let frame=0;frame<fps*16;frame++){
   const before=pos.x
   const {goal,look}=advance(1/fps)
@@ -62,10 +66,50 @@ for(const fps of [24,60,120])for(const [x,z] of [east,west]){
   if(!goal)break
  }
  // followPath completes a segment within one millimetre of its endpoint.
- assert(Math.abs(Math.abs(pos.x-x)-19)<.001)
- walkPastWilson()
+ assert(Math.abs(Math.abs(pos.x-x)-(tree?14:19))<.001)
+ walkPastWilson(tree)
  assert.equal(advance(1/fps).goal,'promenade')
  stopWalk()
  assert.equal(advance(1/fps).goal,null)
 }
-console.log('V2 passed 20 approach routes, landing and column checks, and six sidewalk walks.')
+console.log('V2 passed',stops.length*(stops.length-1),'approaches, collision checks and 12 walks.')
+
+// Parse the actual Blender export. Node can read PNG headers but has no bitmap decoder.
+globalThis.self=globalThis
+globalThis.createImageBitmap=async blob=>{
+ const png=Buffer.from(await blob.arrayBuffer())
+ assert.equal(png.toString('ascii',1,4),'PNG')
+ return {width:png.readUInt32BE(16),height:png.readUInt32BE(20)}
+}
+const setup=nav('let wilsonTree=null','let dirty=true,ready=false')
+const makeTrees=nav('function winterTrees(rind)','function foliage(rind')
+const treeTest=runInNewContext(setup+'\n'+makeTrees+`
+ ;({loadWilsonTree,plant:tree=>{wilsonTree=tree;winterTrees(null)}})`,{
+  trees,surfaceLift,MapssV2:{GLTFLoader},T:Three,V:(...args)=>new Three.Vector3(...args),
+  r:{capabilities:{getMaxAnisotropy:()=>8}},clamp:Three.MathUtils.clamp,PI:Math.PI,
+  AbortController,setTimeout,clearTimeout,console,
+  fetch:async file=>new Response(readFileSync(new URL('../'+file,import.meta.url))),
+  scene:{add:o=>planting.push(o)},object:geo=>planting.push(geo),
+  boughTexture:()=>null,random:()=>((seed=1664525*seed+1013904223>>>0)/4294967296)
+ })
+const planting=[]
+let seed=12
+const model=await treeTest.loadWilsonTree()
+assert(model)
+assert(Math.abs(model.position.z-16.38)<.0001&&model.position.x===81)
+assert(Math.abs(model.position.y-surfaceLift(81,16.38))<.02)
+const bark=model.children[0],lod=bark.children[0]
+assert(bark.material.map.image.width===512&&bark.material.normalMap.image.height===1024)
+assert(lod.isLOD&&lod.levels.length===2)
+const [near,far]=lod.levels.map(l=>l.object.geometry.index.count/3)
+assert(near>far&&far>0)
+treeTest.plant(null)
+const fallback=planting.find(o=>o.isBufferGeometry).attributes.position.count
+const finalSeed=seed
+planting.length=0
+seed=12
+treeTest.plant(model)
+assert.equal(seed,finalSeed)
+assert.equal(planting.filter(o=>o===model).length,1)
+assert(planting.find(o=>o.isBufferGeometry).attributes.position.count<fallback)
+console.log('One Blender tree, both bark maps and unchanged neighbourhood seed. Twig triangles',{near,far})

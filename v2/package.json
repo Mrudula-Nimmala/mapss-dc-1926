@@ -1,7 +1,18 @@
 {
- "private":true,
- "type":"module",
- "scripts":{"build":"tsc --noEmit --jsx react-jsx --moduleResolution bundler --module esnext --target es2022 --skipLibCheck main.tsx && node build.mjs"},
- "dependencies":{"react":"^19.1.0","react-dom":"^19.1.0"},
- "devDependencies":{"@types/react":"^19.1.0","@types/react-dom":"^19.1.0","typescript":"^5.8.0","vite":"^6.4.0"}
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "tsc --noEmit --jsx react-jsx --moduleResolution bundler --module esnext --target es2022 --skipLibCheck main.tsx && node build.mjs"
+ },
+ "dependencies": {
+  "react": "^19.1.0",
+  "react-dom": "^19.1.0"
+ },
+ "devDependencies": {
+  "@types/react": "^19.1.0",
+  "@types/react-dom": "^19.1.0",
+  "three": "0.160.0",
+  "typescript": "^5.8.0",
+  "vite": "^6.4.0"
+ }
 }
